@@ -15,6 +15,8 @@ export class CtaBandComponent {
   readonly body = input.required<string>();
   readonly primaryLabel = input<string>('Book a talk or workshop');
   readonly primaryRoute = input<string>('/contact');
+  /** Optional query params for the primary link, e.g. `{ track: 'keynote' }` to preselect a /contact track. */
+  readonly primaryQueryParams = input<Record<string, string> | null>(null);
   readonly secondaryLabel = input<string>('');
   readonly secondaryRoute = input<string>('');
   readonly secondaryHref = input<string>('');

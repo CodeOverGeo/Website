@@ -36,7 +36,7 @@ describe('SpeakingComponent (/speaking)', () => {
   it('links the hero bio button to the #bios fragment', () => {
     const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/speaking#bios');
-    expect(hrefs).toContain('/contact');
+    expect(hrefs).toContain('/contact?track=keynote');
   });
 
   it('opens the external event page in a new tab safely and says so', () => {
