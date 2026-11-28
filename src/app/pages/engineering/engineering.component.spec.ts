@@ -31,7 +31,7 @@ describe('EngineeringComponent (/engineering)', () => {
     expect(links.length).toBe(1);
     expect(links[0].href).toContain('apps.apple.com');
     expect(links[0].target).toBe('_blank');
-    expect(links[0].rel).toContain('noopener');
+    expect(links[0].rel).toBe('noopener noreferrer');
     expect(links[0].textContent).toContain('(opens in a new tab)');
   });
 

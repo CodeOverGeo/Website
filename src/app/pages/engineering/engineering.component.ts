@@ -52,7 +52,7 @@ import {
               </div>
               @if (project.link; as link) {
                 <p class="card-foot">
-                  <a [href]="link.href" target="_blank" rel="noopener">
+                  <a [href]="link.href" target="_blank" rel="noopener noreferrer">
                     {{ link.label }}<span class="sr-only"> (opens in a new tab)</span>
                   </a>
                 </p>

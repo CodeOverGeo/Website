@@ -74,7 +74,7 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
           @for (talk of engagements; track talk.title) {
             <li>
               @if (talk.href) {
-                <a [href]="talk.href" target="_blank" rel="noopener">
+                <a [href]="talk.href" target="_blank" rel="noopener noreferrer">
                   <strong>{{ talk.title }}</strong>
                   <span class="sr-only">(opens in a new tab)</span>
                 </a>
