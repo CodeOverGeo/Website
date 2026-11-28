@@ -73,3 +73,25 @@ export interface SpeakerReel {
    */
   readonly embedUrl: string;
 }
+
+/** One dev.to article, as saved by `npm run sync:writing` and refreshed in the browser. */
+export interface WritingArticle {
+  readonly id: number;
+  readonly title: string;
+  readonly description: string;
+  readonly url: string;
+  /** ISO timestamp from dev.to. */
+  readonly publishedAt: string;
+  readonly readingMinutes: number;
+  readonly tags: readonly string[];
+}
+
+/** A real audience or client quote, published with permission. */
+export interface Testimonial {
+  readonly quote: string;
+  readonly name: string;
+  /** Role and organization, e.g. "Owner, Example Bakery". */
+  readonly role: string;
+  /** Where they heard me, e.g. "Mitchell CC keynote, October 2026". */
+  readonly context?: string;
+}
