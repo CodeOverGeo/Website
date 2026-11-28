@@ -42,7 +42,7 @@ describe('SpeakingComponent (/speaking)', () => {
   it('opens the external event page in a new tab safely and says so', () => {
     const ext = el.querySelector<HTMLAnchorElement>('a[href^="https://"]')!;
     expect(ext.target).toBe('_blank');
-    expect(ext.rel).toContain('noopener');
+    expect(ext.rel).toBe('noopener noreferrer');
     expect(ext.textContent).toContain('opens in a new tab');
   });
 

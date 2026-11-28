@@ -26,7 +26,8 @@ export const ENGINEERING_PROJECTS: readonly EngineeringProject[] = [
   {
     title: 'ExtraPair',
     summary:
-      'A native iOS and iPadOS app, live on the App Store, that helps parents keep daycare supplies stocked, with shared iCloud lists and Home Screen widgets.'
+      'A native iOS and iPadOS app, live on the App Store, that helps parents keep daycare supplies stocked, with shared iCloud lists and Home Screen widgets.',
+    link: { label: 'View ExtraPair on the App Store', href: 'https://apps.apple.com/us/app/extrapair/id6826965116' }
   }
 ];
 
