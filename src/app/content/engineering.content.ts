@@ -5,8 +5,11 @@ import { Certification, EngineeringProject } from './content.models';
  * This page is technical credibility for the teaching, not a build-for-hire offer.
  */
 
-export const ENGINEERING_INTRO =
-  'My talks come from daily engineering work. I build production software at Relias with .NET, Angular and Azure, and I serve as an AI Chapter Lead there. This page is the technical record behind the teaching.';
+/** First two sentences of the Notion framing intro; Home reuses these without the "This page..." line. */
+export const ENGINEERING_SUMMARY =
+  'My talks come from daily engineering work. I build production software at Relias with .NET, Angular and Azure, and I serve as an AI Chapter Lead there.';
+
+export const ENGINEERING_INTRO = `${ENGINEERING_SUMMARY} This page is the technical record behind the teaching.`;
 
 export const ENGINEERING_PROJECTS: readonly EngineeringProject[] = [
   {

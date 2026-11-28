@@ -67,6 +67,9 @@ export interface Headshot {
 
 export interface SpeakerReel {
   readonly title: string;
-  /** Privacy-friendly embed URL, e.g. `https://www.youtube-nocookie.com/embed/<id>`. */
+  /**
+   * Privacy-friendly embed URL: `https://www.youtube-nocookie.com/embed/<id>` or
+   * `https://player.vimeo.com/video/<id>`. Anything else is not embedded (see `reel-embed`).
+   */
   readonly embedUrl: string;
 }
