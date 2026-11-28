@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { CtaBandComponent } from '../../components/shared/cta-band/cta-band.component';
 import { KeynoteCardComponent } from '../../components/shared/keynote-card/keynote-card.component';
+import { ReelEmbedComponent } from '../../components/shared/reel-embed/reel-embed.component';
 import { SectionHeadingComponent } from '../../components/shared/section-heading/section-heading.component';
 import { SPEAKER_BIOS } from '../../content/bios.content';
 import { KEYNOTES } from '../../content/keynotes.content';
@@ -22,6 +22,7 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
     BioTabsComponent,
     CtaBandComponent,
     KeynoteCardComponent,
+    ReelEmbedComponent,
     SectionHeadingComponent
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -101,14 +102,9 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
                 </figcaption>
               </figure>
             }
-            @if (reelUrl) {
+            @if (reel; as reel) {
               <div class="surface-card media-card">
-                <iframe
-                  [src]="reelUrl"
-                  [title]="reel!.title"
-                  loading="lazy"
-                  allow="encrypted-media; picture-in-picture; fullscreen"
-                ></iframe>
+                <app-reel-embed [reel]="reel" />
               </div>
             }
           </div>
@@ -146,16 +142,11 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
     .media-card {
       margin: 0;
 
-      img,
-      iframe {
+      img {
         inline-size: 100%;
         block-size: auto;
         border-radius: calc(var(--radius-card) - 0.5rem);
         border: 0;
-      }
-
-      iframe {
-        aspect-ratio: 16 / 9;
       }
     }
   `
@@ -167,9 +158,4 @@ export class SpeakingComponent {
   protected readonly headshots = HEADSHOTS;
   protected readonly reel = SPEAKER_REEL;
   protected readonly hasMedia = HEADSHOTS.length > 0 || SPEAKER_REEL !== null;
-
-  /** Trusted: the URL comes from our own content file, never from user input. */
-  protected readonly reelUrl = SPEAKER_REEL
-    ? inject(DomSanitizer).bypassSecurityTrustResourceUrl(SPEAKER_REEL.embedUrl)
-    : null;
 }
