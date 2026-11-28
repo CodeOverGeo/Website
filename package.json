@@ -7,7 +7,8 @@
     "build": "ng build && node scripts/publish-playbook.mjs",
     "test": "ng test",
     "watch": "ng build --watch --configuration development",
-    "playbook": "sh playbook-src/rebuild.sh"
+    "playbook": "sh playbook-src/rebuild.sh",
+    "sync:writing": "node scripts/sync-writing.mjs"
   },
   "prettier": {
     "printWidth": 100,
