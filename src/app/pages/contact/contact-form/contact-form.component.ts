@@ -9,11 +9,13 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
+  untracked,
   viewChild
 } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import {
   AUDIENCE_SIZES,
   CONTACT_EMAIL,
@@ -51,6 +53,18 @@ const ERROR_MESSAGES: Record<string, string> = {
   eventDate: 'Enter a date that is today or later.'
 };
 
+/** Required, ignoring leading/trailing spaces: "   " counts as empty. */
+const requiredTrimmed: ValidatorFn = (control) =>
+  typeof control.value === 'string' && control.value.trim() === '' ? { required: true } : null;
+
+/** Minimum length counted without leading/trailing spaces. */
+const minTrimmedLength =
+  (min: number): ValidatorFn =>
+  (control) => {
+    const length = typeof control.value === 'string' ? control.value.trim().length : 0;
+    return length > 0 && length < min ? { minlength: { requiredLength: min, actualLength: length } } : null;
+  };
+
 /** Today's date as YYYY-MM-DD in the visitor's own time zone (not UTC). Exported for tests. */
 export function localToday(now = new Date()): string {
   const pad = (n: number) => String(n).padStart(2, '0');
@@ -78,6 +92,8 @@ function notInPast(control: AbstractControl<string>) {
 })
 export class ContactFormComponent {
   readonly track = input.required<ContactTrack>();
+  /** True while a message is in flight, so the page can lock the track picker. */
+  readonly sendingChange = output<boolean>();
 
   protected readonly email = CONTACT_EMAIL;
   protected readonly audienceSizes = AUDIENCE_SIZES;
@@ -91,12 +107,12 @@ export class ContactFormComponent {
   protected readonly trackId = computed(() => this.track().id);
 
   protected readonly form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.maxLength(120)] }),
+    name: new FormControl('', { nonNullable: true, validators: [requiredTrimmed, Validators.maxLength(120)] }),
     email: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
     organization: new FormControl('', { nonNullable: true, validators: [Validators.maxLength(160)] }),
     message: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required, Validators.minLength(20), Validators.maxLength(4000)]
+      validators: [requiredTrimmed, minTrimmedLength(20), Validators.maxLength(4000)]
     }),
     // Keynote
     eventName: new FormControl('', { nonNullable: true }),
@@ -132,6 +148,8 @@ export class ContactFormComponent {
         }
       }
       // A new track starts clean: keep what was typed, but drop earlier error flags.
+      // Never interrupt a send in progress (the page also locks the picker while sending).
+      if (untracked(() => this.status()) === 'sending') return;
       this.form.markAsUntouched();
       this.submitAttempted.set(false);
       this.status.set('idle');
@@ -176,14 +194,19 @@ export class ContactFormComponent {
     }
 
     this.status.set('sending');
+    this.sendingChange.emit(true);
     const value = this.form.getRawValue();
+    // Only the chosen track's fields, trimmed, and only the ones that were filled in.
     const enabled = Object.fromEntries(
-      Object.entries(value).filter(([key, v]) => this.form.get(key)!.enabled && v !== '')
+      Object.entries(value)
+        .filter(([key]) => this.form.get(key)!.enabled)
+        .map(([key, v]) => [key, v.trim()])
+        .filter(([, v]) => v !== '')
     );
     const payload = {
       track: this.track().label,
       ...enabled,
-      _subject: `[georufino.com] ${this.track().label}: ${value.name}`
+      _subject: `[georufino.com] ${this.track().label}: ${value.name.trim()}`
     };
 
     this.http
@@ -196,6 +219,7 @@ export class ContactFormComponent {
 
   /** Show the result and move focus to it so screen reader and keyboard users land on it. */
   private finish(status: 'sent' | 'error'): void {
+    if (this.status() === 'sending') this.sendingChange.emit(false);
     this.status.set(status);
     if (status === 'sent') this.form.reset();
     afterNextRender(() => this.host.nativeElement.querySelector<HTMLElement>('.form-result')?.focus(), {

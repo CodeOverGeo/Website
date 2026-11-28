@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, signal } from '@angular/core';
 import { SocialLinksComponent } from '../../components/shared/social-links/social-links.component';
 import { CONTACT_EMAIL, CONTACT_TRACKS, ContactTrackId } from '../../content/contact.content';
 import { ContactFormComponent } from './contact-form/contact-form.component';
@@ -29,7 +29,7 @@ const TRACK_IDS = new Set<string>(CONTACT_TRACKS.map((t) => t.id));
 
     <section class="section section-borderless" aria-labelledby="intake-heading">
       <div class="container">
-        <fieldset class="track-picker">
+        <fieldset class="track-picker" [disabled]="sending()" [attr.aria-busy]="sending() || null">
           <legend id="intake-heading" class="track-legend">What can I help with?</legend>
           <div class="track-options">
             @for (option of tracks; track option.id) {
@@ -52,7 +52,7 @@ const TRACK_IDS = new Set<string>(CONTACT_TRACKS.map((t) => t.id));
           <div class="intake-main">
             @if (current(); as current) {
               <h2 class="form-heading">{{ current.label }}</h2>
-              <app-contact-form [track]="current" />
+              <app-contact-form [track]="current" (sendingChange)="sending.set($event)" />
             } @else {
               <p class="muted pick-prompt">Choose one of the options above to see the form.</p>
             }
@@ -132,6 +132,11 @@ const TRACK_IDS = new Set<string>(CONTACT_TRACKS.map((t) => t.id));
       &:has(input:focus-visible) {
         outline: 2px solid var(--accent-primary);
         outline-offset: 3px;
+      }
+
+      &:has(input:disabled) {
+        cursor: progress;
+        opacity: 0.7;
       }
 
       &.is-selected {
@@ -232,6 +237,9 @@ export class ContactComponent {
     const fromUrl = this.track();
     return fromUrl && TRACK_IDS.has(fromUrl) ? (fromUrl as ContactTrackId) : null;
   });
+
+  /** Locks the track picker while the form is sending, so a send can't be switched out from under it. */
+  protected readonly sending = signal(false);
 
   protected readonly current = computed(() => CONTACT_TRACKS.find((t) => t.id === this.selected()) ?? null);
 }

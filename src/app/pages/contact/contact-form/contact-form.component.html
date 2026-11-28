@@ -58,7 +58,7 @@
         <fieldset class="field choice-group">
           <legend>Format</legend>
           @for (option of eventFormats; track option; let i = $index) {
-            <label class="choice"><input type="radio" formControlName="format" [value]="option" [id]="'format-' + i" /> {{ option }}</label>
+            <label class="choice"><input type="radio" formControlName="format" name="format" [value]="option" [id]="'format-' + i" /> {{ option }}</label>
           }
         </fieldset>
         <div class="field-row">
@@ -81,7 +81,7 @@
           <legend>Type of session <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></legend>
           @for (option of sessionTypes; track option; let i = $index) {
             <label class="choice">
-              <input type="radio" formControlName="sessionType" [value]="option" [id]="'sessionType-' + i"
+              <input type="radio" formControlName="sessionType" name="sessionType" [value]="option" [id]="'sessionType-' + i"
                 [attr.aria-invalid]="error('sessionType') ? true : null" /> {{ option }}
             </label>
           }
@@ -113,7 +113,7 @@
           <legend>What's this about? <span class="req" aria-hidden="true">*</span><span class="sr-only">(required)</span></legend>
           @for (option of engineeringTopics; track option; let i = $index) {
             <label class="choice">
-              <input type="radio" formControlName="topic" [value]="option" [id]="'topic-' + i"
+              <input type="radio" formControlName="topic" name="topic" [value]="option" [id]="'topic-' + i"
                 [attr.aria-invalid]="error('topic') ? true : null" /> {{ option }}
             </label>
           }

@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ContactComponent } from './contact.component';
-import { MENTORING_SESSIONS } from '../../content/contact.content';
+import { CONTACT_FORM_ENDPOINT, MENTORING_SESSIONS } from '../../content/contact.content';
 
 describe('ContactComponent (/contact)', () => {
   let fixture: ComponentFixture<ContactComponent>;
@@ -62,6 +62,31 @@ describe('ContactComponent (/contact)', () => {
       expect(link.target).toBe('_blank');
       expect(link.rel).toBe('noopener noreferrer');
     }
+  });
+
+  it('locks the track picker while a message is sending', async () => {
+    render('keynote');
+    const type = (id: string, value: string) => {
+      const input = el.querySelector<HTMLInputElement>(`#${id}`)!;
+      input.value = value;
+      input.dispatchEvent(new Event('input'));
+    };
+    type('name', 'Ada Lovelace');
+    type('email', 'ada@example.com');
+    type('message', 'We would love a keynote for our spring summit.');
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const picker = el.querySelector<HTMLFieldSetElement>('fieldset.track-picker')!;
+    expect(picker.disabled).toBe(true);
+    expect(picker.getAttribute('aria-busy')).toBe('true');
+
+    TestBed.inject(HttpTestingController).expectOne(CONTACT_FORM_ENDPOINT!).flush({ ok: true });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(picker.disabled).toBe(false);
+    expect(picker.hasAttribute('aria-busy')).toBe(false);
   });
 
   it('keeps contact copy in first person', () => {

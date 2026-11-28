@@ -192,6 +192,73 @@ describe('ContactFormComponent', () => {
     http.expectOne(ENDPOINT).flush({ ok: true });
   });
 
+  it('gives each radio group one shared name so arrow keys move within it', () => {
+    for (const [track, group] of [['keynote', 'format'], ['workshop', 'sessionType'], ['engineering', 'topic']] as const) {
+      setup(track);
+      const radios = Array.from(el.querySelectorAll<HTMLInputElement>(`input[id^="${group}-"]`));
+      expect(radios.length).toBeGreaterThan(1);
+      expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set([group]));
+      el.remove();
+      http.verify();
+      TestBed.resetTestingModule();
+    }
+    setup('keynote'); // leave a fixture for afterEach
+  });
+
+  it('treats answers made only of spaces as empty, and trims what it sends', async () => {
+    setup('keynote');
+    type('name', '   ');
+    type('email', 'ada@example.com');
+    type('message', ' '.repeat(25));
+    await submit();
+    expect(el.querySelector('#name-error')).not.toBeNull();
+    expect(el.querySelector('#message-error')).not.toBeNull();
+    http.expectNone(ENDPOINT);
+
+    type('name', '  Ada Lovelace  ');
+    type('message', '   We would love a keynote for our spring summit.   ');
+    await submit();
+    const body = http.expectOne(ENDPOINT).request.body;
+    expect(body.name).toBe('Ada Lovelace');
+    expect(body.message).toBe('We would love a keynote for our spring summit.');
+    expect(body._subject).toBe('[georufino.com] Book a Keynote: Ada Lovelace');
+  });
+
+  it('does not send fields typed under a different track', async () => {
+    setup('workshop');
+    type('tools', 'Microsoft Copilot');
+    fixture.componentRef.setInput('track', trackById('keynote'));
+    fixture.detectChanges();
+    fillCommon();
+    await submit();
+    const body = http.expectOne(ENDPOINT).request.body;
+    expect(body.track).toBe('Book a Keynote');
+    expect(body).not.toHaveProperty('tools');
+  });
+
+  it('keeps a send in progress when the track changes, and reports sending to the page', async () => {
+    setup('workshop');
+    const events: boolean[] = [];
+    fixture.componentInstance.sendingChange.subscribe((v) => events.push(v));
+    fillCommon();
+    pick('sessionType-0');
+    await submit();
+    const req = http.expectOne(ENDPOINT);
+    expect(events).toEqual([true]);
+
+    fixture.componentRef.setInput('track', trackById('keynote'));
+    fixture.detectChanges();
+    const button = el.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+    expect(button.disabled).toBe(true);
+    expect(button.textContent?.trim()).toBe('Sending…');
+
+    req.flush({ ok: true });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(events).toEqual([true, false]);
+    expect(el.querySelector('.form-result-sent')).not.toBeNull();
+  });
+
   it('keeps the honeypot out of the tab order and away from assistive tech', () => {
     setup('keynote');
     const trap = el.querySelector<HTMLInputElement>('input[name="_gotcha"]')!;
