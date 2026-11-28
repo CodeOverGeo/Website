@@ -40,6 +40,8 @@ export interface ProofPoint {
 export interface EngineeringProject {
   readonly title: string;
   readonly summary: string;
+  /** Public link, only for work that is publicly visible (internal Relias work has none). */
+  readonly link?: { readonly label: string; readonly href: string };
 }
 
 export interface Certification {
