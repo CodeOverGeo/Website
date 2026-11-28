@@ -9,7 +9,7 @@
     </div>
 
     <div class="cta-band-actions">
-      <a class="btn btn-primary" [routerLink]="primaryRoute()">{{ primaryLabel() }}</a>
+      <a class="btn btn-primary" [routerLink]="primaryRoute()" [queryParams]="primaryQueryParams()">{{ primaryLabel() }}</a>
       @if (secondaryLabel() && secondaryRoute()) {
         <a class="btn" [routerLink]="secondaryRoute()">{{ secondaryLabel() }}</a>
       } @else if (secondaryLabel() && secondaryHref()) {

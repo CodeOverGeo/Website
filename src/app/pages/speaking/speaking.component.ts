@@ -35,7 +35,7 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
           Plain-language AI keynotes for small business centers, chambers of commerce, conferences, and leadership offsites — taught by a working software engineer and AI Chapter Lead.
         </p>
         <div class="cta-row">
-          <a class="btn btn-primary" routerLink="/contact">Inquire about event dates</a>
+          <a class="btn btn-primary" routerLink="/contact" [queryParams]="{ track: 'keynote' }">Inquire about event dates</a>
           <a class="btn" routerLink="/speaking" fragment="bios">Copy speaker bios</a>
         </div>
       </div>
@@ -118,6 +118,7 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
       body="Q&amp;A is optional, and attendees get the free AI Without the Hype starter playbook."
       primaryLabel="Book Giovanni to speak"
       primaryRoute="/contact"
+      [primaryQueryParams]="{ track: 'keynote' }"
       secondaryLabel="Preview the playbook"
       secondaryHref="/ai"
     />

@@ -44,6 +44,11 @@ describe('EngineeringComponent (/engineering)', () => {
     expect(certs).toEqual(CERTIFICATIONS.map((c) => `${c.code} ${c.name} ${c.year}`));
   });
 
+  it('sends recruiters to the Engineering & Recruiting contact track', () => {
+    const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/contact?track=engineering');
+  });
+
   it('keeps the resume and GitHub links', () => {
     const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/Giovanni_Rufino_Resume.pdf');
