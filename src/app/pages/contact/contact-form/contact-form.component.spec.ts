@@ -3,7 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { CONTACT_ENDPOINT, ContactFormComponent } from './contact-form.component';
+import { CONTACT_ENDPOINT, ContactFormComponent, localToday } from './contact-form.component';
 import { CONTACT_TRACKS, ContactTrackId } from '../../../content/contact.content';
 
 const ENDPOINT = 'https://formspree.io/f/test123';
@@ -155,6 +155,41 @@ describe('ContactFormComponent', () => {
     await submit();
     http.expectNone(ENDPOINT);
     expect(el.querySelector('.form-result-sent')).not.toBeNull();
+  });
+
+  it('accepts http and https role links and explains both in the error', async () => {
+    setup('engineering');
+    fillCommon();
+    pick('topic-0');
+    type('roleLink', 'careers.example.com/job');
+    await submit();
+    expect(el.querySelector('#roleLink-error')?.textContent).toContain('http:// or https://');
+
+    type('roleLink', 'http://careers.example.com/job');
+    await submit();
+    expect(el.querySelector('#roleLink-error')).toBeNull();
+    expect(http.expectOne(ENDPOINT).request.body.roleLink).toBe('http://careers.example.com/job');
+  });
+
+  it('builds "today" from the local date, not UTC', () => {
+    // 23:30 local on Nov 28: in US time zones the UTC date is already Nov 29.
+    expect(localToday(new Date(2026, 10, 28, 23, 30))).toBe('2026-11-28');
+    expect(localToday(new Date(2026, 0, 5, 0, 15))).toBe('2026-01-05');
+  });
+
+  it('accepts today in local time and rejects yesterday', async () => {
+    setup('keynote');
+    fillCommon();
+    const now = new Date();
+    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+    type('eventDate', localToday(yesterday));
+    await submit();
+    expect(el.querySelector('#eventDate-error')).not.toBeNull();
+
+    type('eventDate', localToday(now));
+    await submit();
+    expect(el.querySelector('#eventDate-error')).toBeNull();
+    http.expectOne(ENDPOINT).flush({ ok: true });
   });
 
   it('keeps the honeypot out of the tab order and away from assistive tech', () => {

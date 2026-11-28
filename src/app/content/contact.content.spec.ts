@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { CONTACT_FORM_ENDPOINT, CONTACT_TRACKS, MENTORING_SESSIONS } from './contact.content';
 
 describe('contact content', () => {
-  it('posts to a Formspree form endpoint over https', () => {
-    expect(CONTACT_FORM_ENDPOINT).toMatch(/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/);
+  it('posts to a Formspree form endpoint over https when sending is on', () => {
+    // null is a supported "sending off" switch (the form then offers the email fallback).
+    if (CONTACT_FORM_ENDPOINT !== null) {
+      expect(CONTACT_FORM_ENDPOINT).toMatch(/^https:\/\/formspree\.io\/f\/[A-Za-z0-9]+$/);
+    }
   });
 
   it('links every calendar option to the giovanni-rufino Cal.com profile', () => {

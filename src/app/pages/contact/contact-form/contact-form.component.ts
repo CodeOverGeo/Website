@@ -47,15 +47,20 @@ const ERROR_MESSAGES: Record<string, string> = {
   message: 'Tell me a little more (at least 20 characters).',
   sessionType: 'Choose a workshop or a walkthrough.',
   topic: 'Choose what you would like to talk about.',
-  roleLink: 'Enter a full link starting with https://.',
+  roleLink: 'Enter a full link starting with http:// or https://.',
   eventDate: 'Enter a date that is today or later.'
 };
 
-/** A date input value (YYYY-MM-DD) must not be in the past; empty is allowed. */
+/** Today's date as YYYY-MM-DD in the visitor's own time zone (not UTC). Exported for tests. */
+export function localToday(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** A date input value (YYYY-MM-DD) must not be before the visitor's local today; empty is allowed. */
 function notInPast(control: AbstractControl<string>) {
   if (!control.value) return null;
-  const today = new Date().toISOString().slice(0, 10);
-  return control.value < today ? { past: true } : null;
+  return control.value < localToday() ? { past: true } : null;
 }
 
 /**
