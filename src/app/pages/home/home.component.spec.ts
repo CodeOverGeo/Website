@@ -55,6 +55,15 @@ describe('HomeComponent (/)', () => {
     expect(ext.rel).toBe('noopener noreferrer');
   });
 
+  it('hides the spotlight card, keeping the topic list, when there is no engagement to feature', () => {
+    const empty = TestBed.createComponent(HomeComponent);
+    (empty.componentInstance as unknown as { spotlight: unknown }).spotlight = null;
+    empty.detectChanges();
+    const root = empty.nativeElement as HTMLElement;
+    expect(root.querySelector('.spotlight')).toBeNull();
+    expect(root.querySelectorAll('.topic-list li').length).toBe(KEYNOTES.length);
+  });
+
   it('links to contact, consulting, speaking, engineering and the playbook', () => {
     expect(hrefs()).toEqual(expect.arrayContaining(['/contact', '/consulting', '/speaking', '/engineering', '/ai']));
   });

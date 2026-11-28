@@ -10,6 +10,7 @@ import { DIFFERENTIATOR, HOME_HERO } from '../../content/home.content';
 import { KEYNOTES } from '../../content/keynotes.content';
 import { CONSULTING_INTRO, OFFERS } from '../../content/offers.content';
 import { PROOF_STRIP } from '../../content/proof.content';
+import { SpeakingEngagement } from '../../content/content.models';
 import { SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.content';
 
 /**
@@ -74,23 +75,25 @@ import { SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.conte
           [lead]="differentiator"
         />
         <div class="keynote-split">
-          <article class="surface-card spotlight" aria-labelledby="spotlight-heading">
-            <div>
-              <span class="stage-kicker">{{ reel ? 'Keynote spotlight' : 'Recent keynote' }}</span>
-              @if (reel; as reel) {
-                <app-reel-embed class="spotlight-reel" [reel]="reel" />
+          @if (spotlight; as spotlight) {
+            <article class="surface-card spotlight" aria-labelledby="spotlight-heading">
+              <div>
+                <span class="stage-kicker">{{ reel ? 'Keynote spotlight' : 'Recent keynote' }}</span>
+                @if (reel; as reel) {
+                  <app-reel-embed class="spotlight-reel" [reel]="reel" />
+                }
+                <h3 id="spotlight-heading">{{ spotlight.title }}</h3>
+                <p class="muted">{{ spotlight.detail }}</p>
+              </div>
+              @if (spotlight.href) {
+                <p class="card-foot">
+                  <a [href]="spotlight.href" target="_blank" rel="noopener noreferrer">
+                    View the event page<span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                </p>
               }
-              <h3 id="spotlight-heading">{{ spotlight.title }}</h3>
-              <p class="muted">{{ spotlight.detail }}</p>
-            </div>
-            @if (spotlight.href) {
-              <p class="card-foot">
-                <a [href]="spotlight.href" target="_blank" rel="noopener noreferrer">
-                  View the event page<span class="sr-only"> (opens in a new tab)</span>
-                </a>
-              </p>
-            }
-          </article>
+            </article>
+          }
 
           <div class="topics">
             <ol class="topic-list">
@@ -201,8 +204,11 @@ export class HomeComponent {
   protected readonly differentiator = DIFFERENTIATOR;
   protected readonly keynotes = KEYNOTES;
   protected readonly reel = SPEAKER_REEL;
-  /** The most recent public keynote; Notion lists engagements newest first. */
-  protected readonly spotlight = SPEAKING_ENGAGEMENTS[0];
+  /**
+   * The most recent public keynote (Notion lists engagements newest first). Null when the list is
+   * empty, which hides the spotlight card instead of breaking the prerender.
+   */
+  protected readonly spotlight: SpeakingEngagement | null = SPEAKING_ENGAGEMENTS[0] ?? null;
   protected readonly engineeringSummary = ENGINEERING_SUMMARY;
   protected readonly stack = CORE_STACK;
 }
