@@ -32,9 +32,10 @@ describe('CopyButtonComponent', () => {
     fixture.detectChanges();
   };
 
-  it('points the button at its status region', () => {
-    expect(el.querySelector('button')!.getAttribute('aria-describedby')).toBe(status().id);
+  it('starts with an empty polite status region and no generated ids', () => {
     expect(status().textContent).toBe('');
+    expect(status().hasAttribute('id')).toBe(false);
+    expect(el.querySelector('button')!.hasAttribute('aria-describedby')).toBe(false);
   });
 
   it('copies the exact text and announces success with an icon swap, then resets', async () => {

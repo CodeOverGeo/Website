@@ -10,7 +10,7 @@ import { CopyButtonComponent } from '../../../components/shared/copy-button/copy
 import { SpeakerBio } from '../../../content/content.models';
 
 export function countWords(paragraphs: readonly string[]): number {
-  return paragraphs.join(' ').trim().split(/\s+/).length;
+  return paragraphs.join(' ').split(/\s+/).filter(Boolean).length;
 }
 
 /**

@@ -26,6 +26,13 @@ describe('BioTabsComponent', () => {
     expect(SPEAKER_BIOS.map((b) => countWords(b.paragraphs))).toEqual([50, 149, 293]);
   });
 
+  it('counts empty and whitespace-only bios as zero words', () => {
+    expect(countWords([])).toBe(0);
+    expect(countWords([''])).toBe(0);
+    expect(countWords(['  ', '\n'])).toBe(0);
+    expect(countWords(['  one  two ', 'three'])).toBe(3);
+  });
+
   it('wires tabs and panels together and starts on the short bio', () => {
     expect(tabs().map((t) => t.getAttribute('aria-selected'))).toEqual(['true', 'false', 'false']);
     expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1]);

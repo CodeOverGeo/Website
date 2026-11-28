@@ -8,22 +8,22 @@ import {
   signal
 } from '@angular/core';
 
-let nextId = 0;
-
 /**
  * One-click clipboard copy (DESIGN.md §5.5). The result is announced through a polite
  * `role="status"` region and shown with an icon swap, never by colour alone.
+ * No generated ids: the live region announces on its own, and a module counter would
+ * depend on prerender order and drift from the hydrated client.
  */
 @Component({
   selector: 'app-copy-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <button type="button" class="btn copy-button" (click)="copy()" [attr.aria-describedby]="statusId">
+    <button type="button" class="btn copy-button" (click)="copy()">
       <span class="copy-icon" aria-hidden="true">{{ state() === 'copied' ? '✓' : '⧉' }}</span>
       <span>{{ label() }}</span>
     </button>
-    <span class="copy-status" role="status" [id]="statusId" [class.is-visible]="message()">{{ message() }}</span>
+    <span class="copy-status" role="status" [class.is-visible]="message()">{{ message() }}</span>
   `,
   styles: `
     :host {
@@ -62,7 +62,6 @@ export class CopyButtonComponent {
   readonly label = input<string>('Copy');
   readonly copiedMessage = input<string>('Copied to clipboard');
 
-  protected readonly statusId = `copy-status-${nextId++}`;
   protected readonly state = signal<'idle' | 'copied' | 'failed'>('idle');
   protected readonly message = signal('');
 
