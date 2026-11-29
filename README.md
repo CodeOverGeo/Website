@@ -72,7 +72,7 @@ Angular 21's built-in `security.autoCsp` does not run alongside static SSR prere
 2. Replaces external module `<script src="...">` tags with a small inline loader so `'strict-dynamic'` trusts lazy-loaded chunks without host allowlists.
 3. Computes SHA-256 hashes for every executable inline script and injects a `<meta http-equiv="Content-Security-Policy">` tag (`check-csp.mjs` fails the build if any page is missing its policy or retains inline event handlers).
 
-`firebase.json` pairs `no-transform` in HTML `Cache-Control` (preventing CDN script injection that would break script hashes) with response-header `frame-ancestors 'none'`, `X-Content-Type-Options: nosniff`, and `Cross-Origin-Opener-Policy: same-origin`.
+`firebase.json` pairs `no-transform` in HTML `Cache-Control` (preventing CDN script injection that would break script hashes) with HTTP response headers including `Content-Security-Policy: frame-ancestors 'none'` (`frame-ancestors` must be sent as a header because browsers ignore it inside `<meta>` tags), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, and `Cross-Origin-Opener-Policy: same-origin`.
 
 ## SEO & Social Metadata
 
