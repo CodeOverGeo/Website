@@ -1,5 +1,10 @@
 /* Error red: not a DESIGN.md token; ~6.6:1 on the page background. */
 $error: #f87171;
+/*
+ * Input edge: not a DESIGN.md token. --border-subtle is only 1.45:1 on the page, and an input's
+ * border is its only visible boundary, so WCAG 1.4.11 needs 3:1 (this is 3.55:1, 3.25:1 on cards).
+ */
+$control-border: #5b6b85;
 
 :host {
   display: block;
@@ -47,7 +52,7 @@ textarea {
   font: inherit;
   color: var(--text-primary);
   background: var(--bg-primary);
-  border: 1px solid var(--border-subtle);
+  border: 1px solid $control-border;
   border-radius: var(--radius-btn);
 
   &:hover {
