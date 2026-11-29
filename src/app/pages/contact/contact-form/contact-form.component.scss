@@ -23,6 +23,7 @@ $control-border: #5b6b85;
 .field-row {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  align-items: start;
   gap: 1.25rem;
 }
 
@@ -48,7 +49,7 @@ select,
 textarea {
   inline-size: 100%;
   min-block-size: 2.875rem;
-  padding: 0.625rem 0.875rem;
+  padding: 0.625rem 1.125rem;
   font: inherit;
   color: var(--text-primary);
   background: var(--bg-primary);
@@ -77,6 +78,8 @@ input[type='date'] {
 textarea {
   resize: vertical;
   min-block-size: 9rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-card);
 }
 
 .choice-group {
