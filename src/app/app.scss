@@ -11,4 +11,9 @@
 
 .app-main {
   flex: 1 0 auto;
+
+  /* Focus lands here only from the skip link; the container itself needs no ring. */
+  &:focus {
+    outline: none;
+  }
 }

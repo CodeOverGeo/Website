@@ -62,7 +62,7 @@ export class SiteHeaderComponent {
     const menu = this.menuEl()?.nativeElement;
     if (!menu || !menu.hasAttribute('popover')) return;
     try {
-      const open = menu.matches(':popover-open') || menu.classList.contains(':popover-open');
+      const open = menu.matches(':popover-open');
       if (open && typeof (menu as HTMLElement & { hidePopover?: () => void }).hidePopover === 'function') {
         (menu as HTMLElement & { hidePopover: () => void }).hidePopover();
       }
@@ -75,13 +75,23 @@ export class SiteHeaderComponent {
     const header = this.headerEl()?.nativeElement;
     const inner = this.innerEl()?.nativeElement;
     const menu = this.menuEl()?.nativeElement;
-    if (!header || !inner || !menu || typeof ResizeObserver === 'undefined') {
+    if (!header || !inner || !menu) {
       return;
     }
 
-    if (typeof HTMLElement !== 'undefined' && !Object.hasOwn(HTMLElement.prototype, 'popover')) {
-      const cdnUrl = 'https://unpkg.com/@oddbird/popover-polyfill@latest/dist/popover.min.js';
-      import(/* @vite-ignore */ cdnUrl).catch(() => undefined);
+    // No popover polyfill: Popover is Baseline in every current browser, and loading
+    // unpinned code from a CDN at runtime was a supply-chain risk (#55). Older browsers
+    // (or those without ResizeObserver) keep the inline nav, which wraps instead of
+    // hiding behind a menu button they can't open.
+    if (
+      typeof ResizeObserver === 'undefined' ||
+      typeof HTMLElement === 'undefined' ||
+      // `in`, not Object.hasOwn: hasOwn is newer than some browsers without Popover and would throw.
+      !('popover' in HTMLElement.prototype)
+    ) {
+      header.classList.add('no-popover');
+      this.isWide.set(true);
+      return;
     }
 
     let lastCollapsedWidth = 0;
@@ -97,7 +107,7 @@ export class SiteHeaderComponent {
       let wasOpen = false;
       if (!currentlyWide && menu.hasAttribute('popover')) {
         try {
-          wasOpen = menu.matches(':popover-open') || menu.classList.contains(':popover-open');
+          wasOpen = menu.matches(':popover-open');
         } catch {
           wasOpen = false;
         }
