@@ -1,0 +1,55 @@
+# Giovanni Rufino
+
+> Plain-language AI keynotes, business workshops, and one-on-one walkthroughs taught by Giovanni Rufino, a working software engineer and AI Chapter Lead at Relias in North Carolina.
+
+Giovanni Rufino helps business owners, leaders, and teams use AI in their real work, safely and without the hype. Before becoming a software engineer, he spent ten years leading retail and operations teams. He teaches AI starting from the work people already do, not from the technology.
+
+Scope of paid work: Talks and teaching only (keynote speeches, business workshops, and one-on-one walkthroughs). Giovanni does not take on client software building, prototyping, or implementation projects.
+
+## Canonical Pages
+
+- [Home](https://georufino.com/): Overview of AI keynotes, workshops, walkthroughs, and engineering background.
+- [Speaker Kit & Keynotes](https://georufino.com/speaking): Organizer speaker dossier with four keynote topics, copy-paste bios (50, 150, and 300 words), and recent talks.
+- [Talks & Workshops](https://georufino.com/consulting): Details on keynote speeches, hands-on business workshops, and private one-on-one walkthroughs.
+- [Engineering Background](https://georufino.com/engineering): Production software work at Relias (.NET, Angular, Azure), Microsoft certifications, and ExtraPair.
+- [Writing & AI Explainers](https://georufino.com/writing): Articles and plain-language explainers on practical AI habits and software engineering.
+- [Contact & Booking](https://georufino.com/contact): Routed intake for workshops and walkthroughs, keynote inquiries, and engineering or mentoring conversations.
+
+## Teaching Offers (Talks & Teaching Only)
+
+- **Keynote Speeches**: A talk built on one of Giovanni's keynote topics, tailored for conferences, Small Business Center events, chambers of commerce, company all-hands meetings, and leadership offsites (Q&A optional). Includes a one-page handout or the free `/ai` starter playbook and a short follow-up resource list.
+- **Business Workshops**: A hands-on session built around the tools a team already uses—covering safe AI use, writing effective prompts, verifying output, and completing real tasks during the session, with practice exercises, a quick-reference sheet, and follow-up Q&A.
+- **One-on-One Walkthroughs**: A private, paced session for an owner, executive, or manager working through their own tasks, matching tools to the job, covering data safety basics, and leaving with a short written plan for what to try next.
+
+## Keynote Topics
+
+1. **AI Without the Hype: What a Small Business Can Do Monday Morning** — Practical everyday AI uses for small business owners with no technical staff, what never to share, and how to check output before it reaches a customer.
+2. **From Curiosity to Habit: Getting a Whole Organization Using AI** — How to move teams past initial demos with a department-by-department rollout grounded in real work and clear data rules.
+3. **From the Sales Floor to the Codebase** — Lessons from ten years of retail and operations leadership applied to introducing AI and change to busy teams.
+4. **Trust, but Check: Using AI When Mistakes Are Expensive** — Why AI tools get things wrong in plain language, a verification routine for high-stakes work, and how to write a one-page AI use policy people will follow.
+
+Recent keynote: "Putting AI to Work for You!" for the Mitchell Community College Small Business Center (October 30, 2026).
+
+## Free Starter Playbook
+
+- [AI Without the Hype: The Starter Playbook](https://georufino.com/ai): Free starter playbook for small business owners with four guardrails, a business context template, and starter prompts for eight everyday business jobs.
+- [Starter Playbook PDF](https://georufino.com/ai-without-the-hype-starter-playbook.pdf): Direct downloadable PDF companion.
+
+## Engineering & Credentials
+
+- **Role**: Software Engineer & AI Chapter Lead at Relias (Raleigh-Durham-Chapel Hill, NC).
+- **Core Stack**: C#, .NET, Angular, TypeScript, SQL, Azure, Swift and SwiftUI, MCP.
+- **Microsoft Certifications**: AZ-900 Azure Fundamentals (2023), AZ-204 Azure Developer Associate (2024), AI-900 Azure AI Fundamentals (2024).
+- **Shipped App**: [ExtraPair](https://apps.apple.com/us/app/extrapair/id6826965116), a native iOS and iPadOS app for parents ([ExtraPair Privacy Policy](https://georufino.com/extrapair/privacy)).
+- **Resume**: [Giovanni Rufino Resume PDF](https://georufino.com/Giovanni_Rufino_Resume.pdf)
+
+## Contact & Profiles
+
+- **Location**: Raleigh-Durham-Chapel Hill, North Carolina, United States
+- **Email**: grufino@georufino.com
+- **Booking & Inquiries**: https://georufino.com/contact
+- **LinkedIn**: https://linkedin.com/in/giovannirufino
+- **X**: https://x.com/CodeOverGeo
+- **GitHub**: https://github.com/CodeOverGeo
+- **dev.to**: https://dev.to/giovanni_rufinogeo_77b
+- **Legal**: [Terms](https://georufino.com/terms) · [Privacy](https://georufino.com/privacy)
