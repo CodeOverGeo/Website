@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from './app';
 
@@ -9,6 +9,13 @@ import { App } from './app';
 class StubPageComponent {}
 
 describe('App shell skip link', () => {
+  let host: HTMLElement | null = null;
+
+  afterEach(() => {
+    host?.remove();
+    host = null;
+  });
+
   async function renderAt(url: string) {
     TestBed.configureTestingModule({
       imports: [App],
@@ -21,7 +28,8 @@ describe('App shell skip link', () => {
       ]
     });
     const fixture = TestBed.createComponent(App);
-    document.body.appendChild(fixture.nativeElement);
+    host = fixture.nativeElement as HTMLElement;
+    document.body.appendChild(host);
     await TestBed.inject(Router).navigateByUrl(url);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -32,28 +40,25 @@ describe('App shell skip link', () => {
     const fixture = await renderAt('/speaking');
     const skip = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.skip-link')!;
     expect(skip.getAttribute('href')).toBe('/speaking#main-content');
-    fixture.nativeElement.remove();
   });
 
   it('keeps the query string and drops any existing fragment', async () => {
     const fixture = await renderAt('/contact?track=keynote#intake');
     const skip = (fixture.nativeElement as HTMLElement).querySelector<HTMLAnchorElement>('.skip-link')!;
     expect(skip.getAttribute('href')).toBe('/contact?track=keynote#main-content');
-    fixture.nativeElement.remove();
   });
 
   it('moves focus to the main landmark without navigating', async () => {
     const fixture = await renderAt('/speaking');
-    const host = fixture.nativeElement as HTMLElement;
+    const el = fixture.nativeElement as HTMLElement;
     const router = TestBed.inject(Router);
     const event = new MouseEvent('click', { bubbles: true, cancelable: true });
-    host.querySelector('.skip-link')!.dispatchEvent(event);
+    el.querySelector('.skip-link')!.dispatchEvent(event);
 
-    const main = host.querySelector<HTMLElement>('main#main-content')!;
+    const main = el.querySelector<HTMLElement>('main#main-content')!;
     expect(event.defaultPrevented).toBe(true);
     expect(main.getAttribute('tabindex')).toBe('-1');
     expect(document.activeElement).toBe(main);
     expect(router.url).toBe('/speaking');
-    host.remove();
   });
 });

@@ -75,14 +75,19 @@ export class SiteHeaderComponent {
     const header = this.headerEl()?.nativeElement;
     const inner = this.innerEl()?.nativeElement;
     const menu = this.menuEl()?.nativeElement;
-    if (!header || !inner || !menu || typeof ResizeObserver === 'undefined') {
+    if (!header || !inner || !menu) {
       return;
     }
 
     // No popover polyfill: Popover is Baseline in every current browser, and loading
     // unpinned code from a CDN at runtime was a supply-chain risk (#55). Older browsers
-    // keep the inline nav (it wraps) instead of a menu button they can't open.
-    if (!Object.hasOwn(HTMLElement.prototype, 'popover')) {
+    // (or those without ResizeObserver) keep the inline nav, which wraps instead of
+    // hiding behind a menu button they can't open.
+    if (
+      typeof ResizeObserver === 'undefined' ||
+      typeof HTMLElement === 'undefined' ||
+      !Object.hasOwn(HTMLElement.prototype, 'popover')
+    ) {
       header.classList.add('no-popover');
       this.isWide.set(true);
       return;

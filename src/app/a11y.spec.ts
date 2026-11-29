@@ -10,7 +10,9 @@ import { ConsultingComponent } from './pages/consulting/consulting.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { EngineeringComponent } from './pages/engineering/engineering.component';
 import { HomeComponent } from './pages/home/home.component';
+import { PrivacyComponent } from './pages/privacy/privacy.component';
 import { SpeakingComponent } from './pages/speaking/speaking.component';
+import { TermsComponent } from './pages/terms/terms.component';
 import { WritingComponent } from './pages/writing/writing.component';
 import { SiteFooterComponent } from './components/shell/site-footer/site-footer.component';
 import { SiteHeaderComponent } from './components/shell/site-header/site-header.component';
@@ -25,7 +27,10 @@ import { SiteHeaderComponent } from './components/shell/site-header/site-header.
 const RULES = { type: 'tag' as const, values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] };
 const VISUAL_RULES = { 'color-contrast': { enabled: false }, 'target-size': { enabled: false } };
 
-async function violations(component: Type<unknown>, inputs: Record<string, unknown> = {}) {
+async function violations(
+  component: Type<unknown>,
+  { inputs = {}, landmark = 'main' }: { inputs?: Record<string, unknown>; landmark?: 'main' | 'div' } = {}
+) {
   TestBed.configureTestingModule({
     imports: [component],
     providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
@@ -35,18 +40,19 @@ async function violations(component: Type<unknown>, inputs: Record<string, unkno
   fixture.detectChanges();
   await fixture.whenStable();
 
-  // Page components render inside <main> in the app shell; wrap them the same way.
-  const main = document.createElement('main');
-  main.appendChild(fixture.nativeElement);
-  document.body.appendChild(main);
+  // Page components render inside <main>; shell components (<header>/<footer>) are top-level
+  // landmarks and must stay outside <main> so their banner/contentinfo roles remain intact.
+  const container = document.createElement(landmark);
+  container.appendChild(fixture.nativeElement);
+  document.body.appendChild(container);
   try {
-    const result = await axe.run(main, { runOnly: RULES, rules: VISUAL_RULES });
+    const result = await axe.run(container, { runOnly: RULES, rules: VISUAL_RULES });
     // Page-level rules (one h1 per document, landmarks) don't apply to a fragment.
     return result.violations
       .filter((v) => !['page-has-heading-one', 'landmark-one-main', 'region'].includes(v.id))
       .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`);
   } finally {
-    main.remove();
+    container.remove();
   }
 }
 
@@ -61,13 +67,24 @@ describe('accessibility (axe)', () => {
     ['contact (keynote)', ContactComponent, { track: 'keynote' }],
     ['contact (workshop)', ContactComponent, { track: 'workshop' }],
     ['contact (engineering)', ContactComponent, { track: 'engineering' }],
+    ['terms', TermsComponent],
+    ['privacy', PrivacyComponent]
+  ];
+
+  const shell: [string, Type<unknown>][] = [
     ['site header', SiteHeaderComponent],
     ['site footer', SiteFooterComponent]
   ];
 
   for (const [name, component, inputs] of pages) {
     it(`${name} has no axe violations`, async () => {
-      expect(await violations(component, inputs)).toEqual([]);
+      expect(await violations(component, { inputs })).toEqual([]);
+    });
+  }
+
+  for (const [name, component] of shell) {
+    it(`${name} has no axe violations`, async () => {
+      expect(await violations(component, { landmark: 'div' })).toEqual([]);
     });
   }
 });

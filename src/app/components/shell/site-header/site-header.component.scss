@@ -106,6 +106,12 @@
   .site-menu {
     flex-wrap: wrap;
   }
+
+  .site-nav {
+    flex-shrink: 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
 }
 
 .site-menu:popover-open {

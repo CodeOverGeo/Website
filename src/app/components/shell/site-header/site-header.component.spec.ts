@@ -67,4 +67,14 @@ describe('SiteHeaderComponent', () => {
     expect(getComputedStyle(host).position).toBe('sticky');
     expect(getComputedStyle(host.querySelector('header')!).position).not.toBe('sticky');
   });
+
+  it('falls back to a wrapping inline nav when Popover is unsupported', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    const header = host.querySelector('header')!;
+    const nav = host.querySelector<HTMLElement>('.site-nav')!;
+
+    expect(header.classList.contains('no-popover')).toBe(true);
+    expect(header.classList.contains('is-wide')).toBe(true);
+    expect(getComputedStyle(nav).flexShrink).toBe('1');
+  });
 });
