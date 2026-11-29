@@ -61,4 +61,10 @@ describe('SiteHeaderComponent', () => {
     expect(active).not.toBeNull();
     expect(active!.textContent!.trim()).toBe('Speaking');
   });
+
+  it('is sticky on its host element, so the header can stay on screen while scrolling', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(getComputedStyle(host).position).toBe('sticky');
+    expect(getComputedStyle(host.querySelector('header')!).position).not.toBe('sticky');
+  });
 });

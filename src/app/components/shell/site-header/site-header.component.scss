@@ -1,7 +1,15 @@
-.site-header {
+/*
+ * Sticky on the host: <header> sat inside this element of exactly its own height, so
+ * "sticky" had no room to stick and the header scrolled away (#55).
+ */
+:host {
+  display: block;
   position: sticky;
   inset-block-start: 0;
   z-index: 30;
+}
+
+.site-header {
   background: var(--header-bg);
   backdrop-filter: blur(12px);
   border-block-end: 1px solid var(--border-subtle);
@@ -89,13 +97,18 @@
   box-shadow: 0 24px 48px rgb(0 0 0 / 0.45);
 }
 
-@supports not selector(:popover-open) {
-  [popover]:not(.\:popover-open) {
-    display: none;
+/*
+ * Browsers without Popover never collapse the menu (see setupResponsiveNav): the inline
+ * nav wraps onto a second row instead of hiding behind a button that can't open it.
+ */
+.site-header.no-popover {
+  .header-inner,
+  .site-menu {
+    flex-wrap: wrap;
   }
 }
 
-.site-menu:is(:popover-open, .\:popover-open) {
+.site-menu:popover-open {
   display: grid;
   gap: 0.25rem;
 }
