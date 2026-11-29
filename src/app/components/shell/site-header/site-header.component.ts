@@ -86,7 +86,8 @@ export class SiteHeaderComponent {
     if (
       typeof ResizeObserver === 'undefined' ||
       typeof HTMLElement === 'undefined' ||
-      !Object.hasOwn(HTMLElement.prototype, 'popover')
+      // `in`, not Object.hasOwn: hasOwn is newer than some browsers without Popover and would throw.
+      !('popover' in HTMLElement.prototype)
     ) {
       header.classList.add('no-popover');
       this.isWide.set(true);
