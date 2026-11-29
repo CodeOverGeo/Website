@@ -81,9 +81,82 @@
             "value": "public, max-age=3600"
           }
         ]
+      },
+      {
+        "source": "/llms.txt",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=3600"
+          },
+          {
+            "key": "Content-Type",
+            "value": "text/plain; charset=utf-8"
+          }
+        ]
       }
     ],
     "redirects": [
+      {
+        "source": "/dashboard",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/dashboard/",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/experience.cs",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/experience.cs/",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/projects.py",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/projects.py/",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/about",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/about/",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/about.json",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/about.json/",
+        "destination": "/engineering",
+        "type": 301
+      },
+      {
+        "source": "/blog.md",
+        "destination": "/writing",
+        "type": 301
+      },
+      {
+        "source": "/blog.md/",
+        "destination": "/writing",
+        "type": 301
+      },
       {
         "source": "/ai/",
         "destination": "/ai",

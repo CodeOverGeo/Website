@@ -2,15 +2,17 @@ import { DOCUMENT, inject, Injectable } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, ActivatedRouteSnapshot, NavigationEnd, Router } from '@angular/router';
 import { filter } from 'rxjs';
+import {
+  buildStructuredData,
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  normalizeSeoPath,
+  OG_IMAGE,
+  OG_IMAGE_ALT,
+  SITE_URL
+} from '../seo/structured-data';
 
-export const SITE_URL = 'https://georufino.com';
-
-export const DEFAULT_TITLE = 'Giovanni Rufino | AI Keynotes, Workshops & Engineering';
-
-export const DEFAULT_DESCRIPTION =
-  'Practical AI keynotes, business workshops, and one-on-one walkthroughs taught by Giovanni Rufino, a software engineer and AI Chapter Lead in North Carolina.';
-
-const OG_IMAGE = `${SITE_URL}/og-image.png`;
+export { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL };
 
 /** Route `data` shape consumed by `SeoService`. */
 export interface SeoRouteData {
@@ -18,9 +20,9 @@ export interface SeoRouteData {
 }
 
 /**
- * Keeps the description, canonical link, and Open Graph / Twitter tags in sync
- * with the active route. Runs during prerendering too, so each emitted HTML
- * file ships its own metadata.
+ * Keeps the title, description, canonical link, Open Graph / Twitter tags, and
+ * JSON-LD structured data in sync with the active route. Runs during prerendering
+ * too, so each emitted HTML file ships its own metadata.
  */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
@@ -41,11 +43,12 @@ export class SeoService {
       .subscribe((event) => this.update(event.urlAfterRedirects));
   }
 
-  private update(url: string): void {
+  update(url: string): void {
     const snapshot = this.deepestSnapshot();
     const title = snapshot.title ?? DEFAULT_TITLE;
     const description = (snapshot.data as SeoRouteData).description ?? DEFAULT_DESCRIPTION;
-    const canonical = this.canonicalUrl(url);
+    const path = normalizeSeoPath(url);
+    const canonical = this.canonicalUrl(path);
 
     this.title.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });
@@ -54,12 +57,15 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:description', content: description });
     this.meta.updateTag({ property: 'og:url', content: canonical });
     this.meta.updateTag({ property: 'og:image', content: OG_IMAGE });
+    this.meta.updateTag({ property: 'og:image:alt', content: OG_IMAGE_ALT });
 
     this.meta.updateTag({ name: 'twitter:title', content: title });
     this.meta.updateTag({ name: 'twitter:description', content: description });
     this.meta.updateTag({ name: 'twitter:image', content: OG_IMAGE });
+    this.meta.updateTag({ name: 'twitter:image:alt', content: OG_IMAGE_ALT });
 
     this.setCanonical(canonical);
+    this.setStructuredData(path, title, description, canonical);
   }
 
   private deepestSnapshot(): ActivatedRouteSnapshot {
@@ -70,9 +76,8 @@ export class SeoService {
     return snapshot;
   }
 
-  /** Absolute URL without query string or fragment. */
-  private canonicalUrl(url: string): string {
-    const path = url.split(/[?#]/)[0];
+  /** Absolute URL without query string, fragment, or non-root trailing slash. */
+  private canonicalUrl(path: string): string {
     return path === '/' ? `${SITE_URL}/` : `${SITE_URL}${path}`;
   }
 
@@ -84,5 +89,25 @@ export class SeoService {
       this.document.head.appendChild(link);
     }
     link.setAttribute('href', href);
+  }
+
+  private setStructuredData(
+    path: string,
+    title: string,
+    description: string,
+    canonical: string
+  ): void {
+    let script = this.document.head.querySelector<HTMLScriptElement>(
+      'script#structured-data[type="application/ld+json"]'
+    );
+    if (!script) {
+      script = this.document.createElement('script');
+      script.id = 'structured-data';
+      script.type = 'application/ld+json';
+      this.document.head.appendChild(script);
+    }
+    script.textContent = JSON.stringify(
+      buildStructuredData(path, title, description, canonical)
+    ).replace(/</g, '\\u003c');
   }
 }
