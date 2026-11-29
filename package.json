@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "build": "ng build && node scripts/publish-playbook.mjs",
+    "build": "ng build && node scripts/add-csp.mjs && node scripts/publish-playbook.mjs && node scripts/check-csp.mjs",
     "test": "ng test",
     "watch": "ng build --watch --configuration development",
     "playbook": "sh playbook-src/rebuild.sh",
