@@ -30,10 +30,12 @@
 // (playbook.html, extrapair/privacy.html) are not touched.
 //
 // Usage: node scripts/add-csp.mjs [outputDir]
-import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { attr, hash, isExecutable, SCRIPT_RE } from './csp-html.mjs';
+
+export { hash };
 
 const OUT = process.argv[2] ?? 'dist/personal-portfolio/browser';
 export const CSP_META_PATTERN = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
@@ -75,43 +77,6 @@ const LINK_LOAD_SCRIPT = `(() => {
   };
   documentElement.addEventListener('load', listener, true);
 })();`;
-
-const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-
-const JS_MIME_TYPES = new Set([
-  'application/ecmascript',
-  'application/javascript',
-  'application/x-ecmascript',
-  'application/x-javascript',
-  'text/ecmascript',
-  'text/javascript',
-  'text/javascript1.0',
-  'text/javascript1.1',
-  'text/javascript1.2',
-  'text/javascript1.3',
-  'text/javascript1.4',
-  'text/javascript1.5',
-  'text/jscript',
-  'text/livescript',
-  'text/x-ecmascript',
-  'text/x-javascript',
-]);
-
-function attr(attrs, name) {
-  const m = attrs.match(new RegExp(`\\s${name}(?:=(?:"([^"]*)"|'([^']*)'|([^\\s>]+)))?(?=[\\s>]|$)`, 'i'));
-  if (!m) return undefined;
-  return m[1] ?? m[2] ?? m[3] ?? '';
-}
-
-function isExecutable(type) {
-  if (!type) return true;
-  const normalized = type.split(';')[0].trim().toLowerCase();
-  return normalized === 'module' || JS_MIME_TYPES.has(normalized);
-}
-
-export function hash(text) {
-  return `'sha256-${createHash('sha256').update(text.replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`;
-}
 
 function loaderFor(scripts) {
   const list = JSON.stringify(

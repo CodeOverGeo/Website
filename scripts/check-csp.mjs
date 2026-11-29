@@ -10,49 +10,20 @@
 //   - a <script src> is still in the markup (it would be blocked)
 //   - an inline on* event handler is in the markup (it would be blocked)
 //
-// It checks the final files independently of add-csp.mjs, so a reordered
-// build script, a new Angular inline script or a skipped step surfaces here.
+// It re-reads the final files and recomputes every hash rather than trusting
+// add-csp.mjs, so a reordered build script, a new Angular inline script or a
+// skipped step surfaces here. Which scripts count as executable, and how they
+// are hashed, comes from csp-html.mjs, shared with add-csp.mjs so the writer
+// and the verifier cannot drift apart.
 //
 // Usage: node scripts/check-csp.mjs [outputDir]
-import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { attr, hash, isExecutable, SCRIPT_RE } from './csp-html.mjs';
 
 const OUT = process.argv[2] ?? 'dist/personal-portfolio/browser';
 const META_RE = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g;
-const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
-
-const JS_MIME_TYPES = new Set([
-  'application/ecmascript',
-  'application/javascript',
-  'application/x-ecmascript',
-  'application/x-javascript',
-  'text/ecmascript',
-  'text/javascript',
-  'text/javascript1.0',
-  'text/javascript1.1',
-  'text/javascript1.2',
-  'text/javascript1.3',
-  'text/javascript1.4',
-  'text/javascript1.5',
-  'text/jscript',
-  'text/livescript',
-  'text/x-ecmascript',
-  'text/x-javascript',
-]);
-
-function attr(attrs, name) {
-  const m = attrs.match(new RegExp(`\\s${name}(?:=(?:"([^"]*)"|'([^']*)'|([^\\s>]+)))?(?=[\\s>]|$)`, 'i'));
-  if (!m) return undefined;
-  return m[1] ?? m[2] ?? m[3] ?? '';
-}
-
-function isExecutable(type) {
-  if (!type) return true;
-  const normalized = type.split(';')[0].trim().toLowerCase();
-  return normalized === 'module' || JS_MIME_TYPES.has(normalized);
-}
 
 function pages(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -83,8 +54,7 @@ export function problems(html) {
     }
     if (!isExecutable(type)) continue;
     executableCount++;
-    const digest = createHash('sha256').update(body.replace(/\r\n?/g, '\n'), 'utf8').digest('base64');
-    if (!scriptTokens.includes(`'sha256-${digest}'`)) {
+    if (!scriptTokens.includes(hash(body))) {
       found.push(`inline script not in script-src: ${body.trim().slice(0, 60)}…`);
     }
   }

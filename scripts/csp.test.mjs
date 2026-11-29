@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { applyCsp, CSP_META_PATTERN, hash } from './add-csp.mjs';
 import { problems } from './check-csp.mjs';
+import { attr, isExecutable } from './csp-html.mjs';
 
 const SAMPLE_PAGE = `<!DOCTYPE html><html lang="en"><head>
   <meta charset="utf-8">
@@ -116,5 +117,19 @@ describe('add-csp and check-csp', () => {
     assert.equal(errs2.filter((e) => e.includes('inline script not in script-src')).length, 4);
     assert.equal(errs2.filter((e) => e.includes('loads by src')).length, 1);
     assert.equal(errs2.filter((e) => e.includes('inline event handler')).length, 1);
+  });
+
+  it('shared helpers classify script types and read attributes the way browsers do', () => {
+    for (const type of [undefined, '', 'module', 'text/javascript', 'TEXT/JavaScript', 'application/javascript; charset=utf-8', 'text/ecmascript']) {
+      assert.equal(isExecutable(type), true, `executable: ${type}`);
+    }
+    for (const type of ['application/json', 'application/ld+json', 'text/template', 'text/plain']) {
+      assert.equal(isExecutable(type), false, `not executable: ${type}`);
+    }
+    assert.equal(attr(' type="module" src="a.js"', 'src'), 'a.js');
+    assert.equal(attr(" src='b.js'", 'src'), 'b.js');
+    assert.equal(attr(' src=c.js async', 'src'), 'c.js');
+    assert.equal(attr(' async src="d.js"', 'async'), '');
+    assert.equal(attr(' data-src="e.js"', 'src'), undefined);
   });
 });
