@@ -70,13 +70,32 @@ const LINK_LOAD_SCRIPT = `(() => {
     target.media = target.getAttribute(CSP_MEDIA_ATTR);
     target.removeAttribute(CSP_MEDIA_ATTR);
     if (!document.head.querySelector(\`link[\${CSP_MEDIA_ATTR}]\`)) {
-      documentElement.removeEventListener('load', listener);
+      documentElement.removeEventListener('load', listener, true);
     }
   };
   documentElement.addEventListener('load', listener, true);
 })();`;
 
-const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/g;
+const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+
+const JS_MIME_TYPES = new Set([
+  'application/ecmascript',
+  'application/javascript',
+  'application/x-ecmascript',
+  'application/x-javascript',
+  'text/ecmascript',
+  'text/javascript',
+  'text/javascript1.0',
+  'text/javascript1.1',
+  'text/javascript1.2',
+  'text/javascript1.3',
+  'text/javascript1.4',
+  'text/javascript1.5',
+  'text/jscript',
+  'text/livescript',
+  'text/x-ecmascript',
+  'text/x-javascript',
+]);
 
 function attr(attrs, name) {
   const m = attrs.match(new RegExp(`\\s${name}(?:=(?:"([^"]*)"|'([^']*)'|([^\\s>]+)))?(?=[\\s>]|$)`, 'i'));
@@ -85,7 +104,9 @@ function attr(attrs, name) {
 }
 
 function isExecutable(type) {
-  return !type || type === 'module' || type.split(';')[0].trim().toLowerCase() === 'text/javascript';
+  if (!type) return true;
+  const normalized = type.split(';')[0].trim().toLowerCase();
+  return normalized === 'module' || JS_MIME_TYPES.has(normalized);
 }
 
 export function hash(text) {
@@ -93,10 +114,10 @@ export function hash(text) {
 }
 
 function loaderFor(scripts) {
-  const list = scripts
-    .map((s) => `['${encodeURI(s.src).replaceAll("'", "\\'")}', '${s.type ?? ''}', ${s.async}, ${s.defer}]`)
-    .join(', ');
-  return `[${list}].forEach(function (d) { var s = document.createElement('script'); s.src = d[0]; s.type = d[1]; s.async = d[2]; s.defer = d[3]; document.body.appendChild(s); });`;
+  const list = JSON.stringify(
+    scripts.map((s) => [encodeURI(s.src), s.type ?? '', s.async, s.defer]),
+  ).replaceAll('</', '<\\/');
+  return `${list}.forEach(function (d) { var s = document.createElement('script'); s.src = d[0]; s.type = d[1]; s.async = d[2]; s.defer = d[3]; document.body.appendChild(s); });`;
 }
 
 export function applyCsp(html) {
@@ -128,7 +149,9 @@ export function applyCsp(html) {
     return '';
   });
   if (external.length) {
-    html = html.replace('</body>', `<script>${loaderFor(external)}</script></body>`);
+    const closeBody = html.search(/<\/body>(?![\s\S]*<\/body>)/i);
+    if (closeBody === -1) throw new Error('page has external scripts but no closing </body> tag');
+    html = `${html.slice(0, closeBody)}<script>${loaderFor(external)}</script>${html.slice(closeBody)}`;
   }
 
   // 3. Hash every inline executable script, now including the two added above.
@@ -138,10 +161,15 @@ export function applyCsp(html) {
     hashes.push(hash(body));
   }
 
+  const uniqueHashes = [...new Set(hashes)];
   const directives = {
-    // 'strict-dynamic' + hashes is what CSP3 browsers enforce; https: and
-    // 'unsafe-inline' are fallbacks those browsers ignore when hashes are present.
-    'script-src': ["'strict-dynamic'", ...new Set(hashes), 'https:', "'unsafe-inline'"],
+    // Pages with no scripts (e.g. prerendered redirect stubs) lock script-src
+    // down to 'none' rather than emitting 'unsafe-inline' without a hash.
+    // Otherwise 'strict-dynamic' + hashes is what CSP3 browsers enforce; https:
+    // and 'unsafe-inline' are fallbacks those browsers ignore when hashes exist.
+    'script-src': uniqueHashes.length
+      ? ["'strict-dynamic'", ...uniqueHashes, 'https:', "'unsafe-inline'"]
+      : ["'none'"],
     ...STATIC_DIRECTIVES,
   };
   const policy = Object.entries(directives)
@@ -150,8 +178,10 @@ export function applyCsp(html) {
 
   const meta = `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
   const charset = html.match(/<meta charset="[^"]*">/i);
-  if (charset) return html.replace(charset[0], `${charset[0]}${meta}`);
-  return html.replace(/<head>/i, `<head>${meta}`);
+  if (charset) return html.replace(charset[0], () => `${charset[0]}${meta}`);
+  const head = html.match(/<head\b[^>]*>/i);
+  if (head) return html.replace(head[0], () => `${head[0]}${meta}`);
+  throw new Error('page has neither <meta charset> nor <head> tag for CSP meta insertion');
 }
 
 function htmlPages(dir) {
