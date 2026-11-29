@@ -20,6 +20,11 @@
 // Inline scripts that the browser does not execute (JSON-LD, ng-state JSON)
 // are left alone and are not hashed.
 //
+// Cloudflare (in front of Firebase) injects an inline JavaScript Detections
+// script into HTML with a per-request ray ID, which no hash can cover. The
+// `no-transform` in firebase.json's HTML Cache-Control header tells
+// Cloudflare not to inject it.
+//
 // frame-ancestors cannot be set from a <meta> tag; it stays in the
 // Content-Security-Policy header in firebase.json. The standalone pages
 // (playbook.html, extrapair/privacy.html) are not touched.
@@ -43,7 +48,7 @@ const STATIC_DIRECTIVES = {
   // inlines critical CSS, so inline styles cannot be hashed ahead of time.
   'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
   'font-src': ["'self'", 'https://fonts.gstatic.com'],
-  'img-src': ["'self'", 'data:'],
+  'img-src': ["'self'"],
   // dev.to: live article refresh on /writing. formspree.io: contact form.
   'connect-src': ["'self'", 'https://dev.to', 'https://formspree.io'],
   // Optional reel embeds; the same two hosts reel-embed allow-lists.
