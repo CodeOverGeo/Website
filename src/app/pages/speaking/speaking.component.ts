@@ -101,19 +101,21 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
           <div [class]="reel ? 'bento-3' : 'bento-2'">
             @for (shot of headshots; track shot.src) {
               <figure class="surface-card media-card">
-                <picture>
-                  @if (shot.webpSrc) {
-                    <source [srcset]="shot.webpSrc" type="image/webp" />
-                  }
-                  <img
-                    [src]="shot.src"
-                    [alt]="shot.alt"
-                    [width]="shot.width"
-                    [height]="shot.height"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
+                <div class="media-frame">
+                  <picture>
+                    @if (shot.webpSrc) {
+                      <source [srcset]="shot.webpSrc" type="image/webp" />
+                    }
+                    <img
+                      [src]="shot.src"
+                      [alt]="shot.alt"
+                      [width]="shot.width"
+                      [height]="shot.height"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </div>
                 <figcaption class="media-caption">
                   @if (shot.meta) {
                     <span class="mono muted media-meta">{{ shot.meta }}</span>
@@ -165,16 +167,34 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
       display: grid;
       gap: 1rem;
       align-content: space-between;
+    }
+
+    .media-frame {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: calc(var(--radius-card) - 0.5rem);
+      aspect-ratio: 4 / 3;
+      padding: 0.75rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+
+      picture {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        inline-size: 100%;
+        block-size: 100%;
+      }
 
       img {
         display: block;
-        inline-size: 100%;
-        aspect-ratio: 4 / 3;
+        max-inline-size: 100%;
+        max-block-size: 100%;
+        inline-size: auto;
         block-size: auto;
-        object-fit: cover;
-        object-position: 50% 22%;
-        border-radius: calc(var(--radius-card) - 0.5rem);
-        border: 1px solid var(--border-subtle);
+        object-fit: contain;
+        border-radius: calc(var(--radius-card) - 0.625rem);
       }
     }
 
