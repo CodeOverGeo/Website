@@ -165,26 +165,26 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
     .media-card {
       margin: 0;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: 1rem;
       align-content: space-between;
     }
 
     .media-frame {
+      position: relative;
+      inline-size: 100%;
       background: var(--bg-elevated);
       border: 1px solid var(--border-subtle);
       border-radius: calc(var(--radius-card) - 0.5rem);
       aspect-ratio: 4 / 3;
-      padding: 0.75rem;
-      display: grid;
-      place-items: center;
       overflow: hidden;
 
       picture {
+        position: absolute;
+        inset: 0.75rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        inline-size: 100%;
-        block-size: 100%;
       }
 
       img {
