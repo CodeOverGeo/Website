@@ -92,12 +92,32 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
     @if (hasMedia) {
       <section id="media" class="section section-borderless" aria-labelledby="media-heading">
         <div class="container">
-          <app-section-heading headingId="media-heading" kicker="Media" heading="Headshots &amp; reel" />
-          <div class="bento-3">
+          <app-section-heading
+            headingId="media-heading"
+            kicker="Media"
+            [heading]="reel ? 'Headshots & reel' : 'Speaker headshots'"
+            lead="Download full-resolution JPEGs for event pages, agendas, and promotional flyers."
+          />
+          <div [class]="reel ? 'bento-3' : 'bento-2'">
             @for (shot of headshots; track shot.src) {
               <figure class="surface-card media-card">
-                <img [src]="shot.src" [alt]="shot.alt" [width]="shot.width" [height]="shot.height" loading="lazy" />
-                <figcaption>
+                <picture>
+                  @if (shot.webpSrc) {
+                    <source [srcset]="shot.webpSrc" type="image/webp" />
+                  }
+                  <img
+                    [src]="shot.src"
+                    [alt]="shot.alt"
+                    [width]="shot.width"
+                    [height]="shot.height"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </picture>
+                <figcaption class="media-caption">
+                  @if (shot.meta) {
+                    <span class="mono muted media-meta">{{ shot.meta }}</span>
+                  }
                   <a class="btn" [href]="shot.src" download>Download {{ shot.label }}</a>
                 </figcaption>
               </figure>
@@ -142,13 +162,30 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
 
     .media-card {
       margin: 0;
+      display: grid;
+      gap: 1rem;
+      align-content: space-between;
 
       img {
+        display: block;
         inline-size: 100%;
+        aspect-ratio: 4 / 3;
         block-size: auto;
+        object-fit: cover;
+        object-position: 50% 22%;
         border-radius: calc(var(--radius-card) - 0.5rem);
-        border: 0;
+        border: 1px solid var(--border-subtle);
       }
+    }
+
+    .media-caption {
+      display: grid;
+      gap: 0.75rem;
+      justify-items: start;
+    }
+
+    .media-meta {
+      font-size: 0.8125rem;
     }
   `
 })

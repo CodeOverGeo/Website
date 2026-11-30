@@ -67,4 +67,14 @@ describe('HomeComponent (/)', () => {
   it('links to contact, consulting, speaking, engineering and the playbook', () => {
     expect(hrefs()).toEqual(expect.arrayContaining(['/contact', '/consulting', '/speaking', '/engineering', '/ai']));
   });
+
+  it('renders the hero keynote portrait as an eager high-priority LCP image', () => {
+    const img = el.querySelector<HTMLImageElement>('.hero-portrait img')!;
+    expect(img).not.toBeNull();
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+    expect(img.getAttribute('loading')).toBeNull();
+    expect(img.getAttribute('alt')?.trim().length).toBeGreaterThan(10);
+    expect(Number(img.getAttribute('width'))).toBeGreaterThan(0);
+    expect(Number(img.getAttribute('height'))).toBeGreaterThan(0);
+  });
 });

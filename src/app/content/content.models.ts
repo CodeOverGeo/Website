@@ -58,8 +58,12 @@ export interface SpeakingEngagement {
 
 export interface Headshot {
   readonly label: string;
-  /** Path under `public/`, e.g. `/media/giovanni-rufino-portrait.jpg`. */
+  /** Path under `public/`, e.g. `/media/giovanni-rufino-headshot-vertical.jpg`. */
   readonly src: string;
+  /** Optional WebP companion for `<picture>` display while `src` serves the JPG download. */
+  readonly webpSrc?: string;
+  /** Dimensions and aspect summary shown in the speaker kit card. */
+  readonly meta?: string;
   readonly alt: string;
   readonly width: number;
   readonly height: number;

@@ -46,9 +46,19 @@ describe('SpeakingComponent (/speaking)', () => {
     expect(ext.textContent).toContain('opens in a new tab');
   });
 
-  it('shows no media placeholders while headshots and reel are missing', () => {
-    expect(el.querySelector('#media')).toBeNull();
-    expect(el.querySelector('img, iframe')).toBeNull();
+  it('renders both downloadable speaker headshots and no reel placeholder while the reel is missing', () => {
+    const media = el.querySelector('#media');
+    expect(media).not.toBeNull();
+    const imgs = Array.from(media!.querySelectorAll('img'));
+    expect(imgs.length).toBe(2);
+    for (const img of imgs) {
+      expect(img.getAttribute('alt')?.trim().length).toBeGreaterThan(10);
+      expect(img.getAttribute('loading')).toBe('lazy');
+      expect(img.getAttribute('fetchpriority')).toBeNull();
+    }
+    const downloads = Array.from(media!.querySelectorAll('a[download]'));
+    expect(downloads.length).toBe(2);
+    expect(el.querySelector('iframe')).toBeNull();
   });
 
   it('labels every content section by its h2', () => {
