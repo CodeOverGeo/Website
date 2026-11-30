@@ -92,12 +92,34 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
     @if (hasMedia) {
       <section id="media" class="section section-borderless" aria-labelledby="media-heading">
         <div class="container">
-          <app-section-heading headingId="media-heading" kicker="Media" heading="Headshots &amp; reel" />
-          <div class="bento-3">
+          <app-section-heading
+            headingId="media-heading"
+            kicker="Media"
+            [heading]="reel ? 'Headshots & reel' : 'Speaker headshots'"
+            lead="Download full-resolution JPEGs for event pages, agendas, and promotional flyers."
+          />
+          <div [class]="reel ? 'bento-3' : 'bento-2'">
             @for (shot of headshots; track shot.src) {
               <figure class="surface-card media-card">
-                <img [src]="shot.src" [alt]="shot.alt" [width]="shot.width" [height]="shot.height" loading="lazy" />
-                <figcaption>
+                <div class="media-frame">
+                  <picture>
+                    @if (shot.webpSrc) {
+                      <source [srcset]="shot.webpSrc" type="image/webp" />
+                    }
+                    <img
+                      [src]="shot.src"
+                      [alt]="shot.alt"
+                      [width]="shot.width"
+                      [height]="shot.height"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </div>
+                <figcaption class="media-caption">
+                  @if (shot.meta) {
+                    <span class="mono muted media-meta">{{ shot.meta }}</span>
+                  }
                   <a class="btn" [href]="shot.src" download>Download {{ shot.label }}</a>
                 </figcaption>
               </figure>
@@ -142,13 +164,48 @@ import { BioTabsComponent } from './bio-tabs/bio-tabs.component';
 
     .media-card {
       margin: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1rem;
+      align-content: space-between;
+    }
+
+    .media-frame {
+      position: relative;
+      inline-size: 100%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: calc(var(--radius-card) - 0.5rem);
+      aspect-ratio: 4 / 3;
+      overflow: hidden;
+
+      picture {
+        position: absolute;
+        inset: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
 
       img {
-        inline-size: 100%;
+        display: block;
+        max-inline-size: 100%;
+        max-block-size: 100%;
+        inline-size: auto;
         block-size: auto;
-        border-radius: calc(var(--radius-card) - 0.5rem);
-        border: 0;
+        object-fit: contain;
+        border-radius: calc(var(--radius-card) - 0.625rem);
       }
+    }
+
+    .media-caption {
+      display: grid;
+      gap: 0.75rem;
+      justify-items: start;
+    }
+
+    .media-meta {
+      font-size: 0.8125rem;
     }
   `
 })

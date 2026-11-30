@@ -11,7 +11,7 @@ import { KEYNOTES } from '../../content/keynotes.content';
 import { CONSULTING_INTRO, OFFERS } from '../../content/offers.content';
 import { PROOF_STRIP } from '../../content/proof.content';
 import { SpeakingEngagement } from '../../content/content.models';
-import { SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.content';
+import { HERO_PORTRAIT, SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.content';
 
 /**
  * Home (`/`), Issue #49. Teaching first: offers, then keynotes, then the engineering record.
@@ -31,16 +31,33 @@ import { SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.conte
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <section class="stage-hero stage-hero-centered">
+    <section class="stage-hero">
       <div class="container">
-        <div class="stage-hero-inner">
-          <span class="stage-kicker">{{ hero.eyebrow }}</span>
-          <h1>{{ hero.headlineLead }} <span class="accent">{{ hero.headlineAccent }}</span></h1>
-          <p class="hero-lead">{{ hero.subheadline }}</p>
-          <div class="cta-row">
-            <a class="btn btn-primary" routerLink="/contact">Book a talk or workshop</a>
-            <a class="btn" routerLink="/speaking">See keynote topics →</a>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <span class="stage-kicker">{{ hero.eyebrow }}</span>
+            <h1>{{ hero.headlineLead }} <span class="accent">{{ hero.headlineAccent }}</span></h1>
+            <p class="hero-lead">{{ hero.subheadline }}</p>
+            <div class="cta-row">
+              <a class="btn btn-primary" routerLink="/contact">Book a talk or workshop</a>
+              <a class="btn" routerLink="/speaking">See keynote topics →</a>
+            </div>
           </div>
+          <figure class="hero-portrait">
+            <picture>
+              @if (portrait.webpSrc) {
+                <source [srcset]="portrait.webpSrc" type="image/webp" />
+              }
+              <img
+                [src]="portrait.src"
+                [alt]="portrait.alt"
+                [width]="portrait.width"
+                [height]="portrait.height"
+                fetchpriority="high"
+                decoding="async"
+              />
+            </picture>
+          </figure>
         </div>
       </div>
     </section>
@@ -142,6 +159,40 @@ import { SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.conte
     />
   `,
   styles: `
+    .hero-grid {
+      display: grid;
+      gap: clamp(2rem, 4vw, 3.25rem);
+      align-items: center;
+    }
+
+    @media (min-width: 56rem) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      }
+    }
+
+    .hero-copy {
+      max-inline-size: 40rem;
+    }
+
+    .hero-portrait {
+      margin: 0;
+      padding: 0.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+
+      img {
+        display: block;
+        inline-size: 100%;
+        block-size: auto;
+        aspect-ratio: 3 / 2;
+        object-fit: cover;
+        object-position: 62% 25%;
+        border-radius: calc(var(--radius-card) - 0.375rem);
+      }
+    }
+
     .section-link {
       margin-block: 1.75rem 0;
     }
@@ -198,6 +249,7 @@ import { SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.conte
 })
 export class HomeComponent {
   protected readonly hero = HOME_HERO;
+  protected readonly portrait = HERO_PORTRAIT;
   protected readonly proofStrip = PROOF_STRIP;
   protected readonly consultingIntro = CONSULTING_INTRO;
   protected readonly offers = OFFERS;

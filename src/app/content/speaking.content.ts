@@ -14,9 +14,31 @@ export const SPEAKING_ENGAGEMENTS: readonly SpeakingEngagement[] = [
 ];
 
 /**
- * Downloadable speaker media. Both are still unchecked in Notion, so these are empty and the
- * /speaking media section stays off the page. Add the files under `public/media/` and fill these in
- * to turn it on. Ask before adding any partner logos.
+ * Downloadable speaker media for /speaking and the Homepage (/) hero portrait.
+ * `SPEAKER_REEL` stays null until a real speaking/explainer reel is recorded.
+ * Ask before adding any partner logos.
  */
-export const HEADSHOTS: readonly Headshot[] = [];
+export const HERO_PORTRAIT: Headshot = {
+  label: 'Horizontal editorial',
+  src: '/media/giovanni-rufino-headshot-horizontal.jpg',
+  webpSrc: '/media/giovanni-rufino-headshot-horizontal.webp',
+  meta: '1264 x 848 · 3:2 landscape JPG',
+  alt: 'Giovanni Rufino in a tailored navy blazer and white open-collar shirt against a dark auditorium stage backdrop',
+  width: 1264,
+  height: 848
+};
+
+export const HEADSHOTS: readonly Headshot[] = [
+  {
+    label: 'Vertical portrait',
+    src: '/media/giovanni-rufino-headshot-vertical.jpg',
+    webpSrc: '/media/giovanni-rufino-headshot-vertical.webp',
+    meta: '896 x 1200 · 3:4 portrait JPG',
+    alt: 'Studio portrait of Giovanni Rufino in a slate overshirt over a dark crewneck tee against a midnight-slate backdrop',
+    width: 896,
+    height: 1200
+  },
+  HERO_PORTRAIT
+];
+
 export const SPEAKER_REEL: SpeakerReel | null = null;
