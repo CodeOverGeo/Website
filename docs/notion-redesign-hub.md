@@ -50,7 +50,7 @@
   4. You get the follow-up materials after the session.
 - **Proof points:**
   - AI Chapter Lead at Relias, walking departments across the company through how to use AI in their jobs
-  - Gave the online keynote "Putting AI to Work for You!" for the Mitchell Community College Small Business Center (October 2026), with Iredell County chambers of commerce as partners
+  - Gave the keynote "Putting AI to Work for You!" to over 50 in-person attendees for the Mitchell Community College Small Business Center (October 2026, also streamed online), with Iredell County chambers of commerce as partners
   - Author of the free AI Without the Hype starter playbook at `/ai`
 - **Pricing rule:** Prices are based on market value and are the same for every buyer.
 
@@ -122,7 +122,7 @@
 - [ ] 60–90 second speaking or AI explainer reel link
 - [ ] Testimonials / audience quotes
 - [ ] Past speaking engagements / company logos
-  - Keynote "Putting AI to Work for You!", Mitchell Community College Small Business Center, online, October 30, 2026 ([event page](https://www.ncsbc.net/workshop.aspx?ekey=330460078)). Partners: Greater Statesville Chamber of Commerce, Mooresville South Iredell Chamber of Commerce, Iredell County Economic Development Corporation, Iredell Ready. Ask before using any partner logos.
+  - Keynote "Putting AI to Work for You!", Mitchell Community College Small Business Center, in person (over 50 attendees, also streamed online), October 30, 2026 ([event page](https://www.ncsbc.net/workshop.aspx?ekey=330460078)). Partners: Greater Statesville Chamber of Commerce, Mooresville South Iredell Chamber of Commerce, Iredell County Economic Development Corporation, Iredell Ready. Ask before using any partner logos.
   - Internal AI walkthroughs for Relias departments
 
 ---

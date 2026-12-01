@@ -28,7 +28,7 @@ Scope of paid work: Talks and teaching only (keynote speeches, business workshop
 3. **From the Sales Floor to the Codebase** — Lessons from ten years of retail and operations leadership applied to introducing AI and change to busy teams.
 4. **Trust, but Check: Using AI When Mistakes Are Expensive** — Why AI tools get things wrong in plain language, a verification routine for high-stakes work, and how to write a one-page AI use policy people will follow.
 
-Recent keynote: "Putting AI to Work for You!" for the Mitchell Community College Small Business Center (October 30, 2026).
+Recent keynote: "Putting AI to Work for You!" (in person to over 50 attendees, also streamed online) for the Mitchell Community College Small Business Center (October 30, 2026).
 
 ## Free Starter Playbook
 
