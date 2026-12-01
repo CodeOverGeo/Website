@@ -50,9 +50,9 @@ export const CONSULTING_PROOF_POINTS: readonly ProofPoint[] = [
     detail: 'walking departments across the company through how to use AI in their jobs'
   },
   {
-    lead: 'Gave the keynote "Putting AI to Work for You!" to over 50 in-person attendees',
+    lead: 'Gave the keynote "Putting AI to Work for You!"',
     detail:
-      'for the Mitchell Community College Small Business Center (October 2026, also streamed online), with Iredell County chambers of commerce as partners'
+      'for the Mitchell Community College Small Business Center (October 2026), with Iredell County chambers of commerce as partners'
   },
   {
     lead: 'Author of the free AI Without the Hype starter playbook',

@@ -4,8 +4,7 @@ import { Headshot, SpeakerReel, SpeakingEngagement } from './content.models';
 export const SPEAKING_ENGAGEMENTS: readonly SpeakingEngagement[] = [
   {
     title: '"Putting AI to Work for You!"',
-    detail:
-      'In-person keynote (over 50 attendees, also streamed online) for the Mitchell Community College Small Business Center, October 30, 2026',
+    detail: 'Keynote for the Mitchell Community College Small Business Center, October 30, 2026',
     href: 'https://www.ncsbc.net/workshop.aspx?ekey=330460078'
   },
   {
