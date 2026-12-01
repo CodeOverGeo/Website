@@ -162,12 +162,23 @@ export function buildStructuredData(
         name: mitchellKeynote.title.replace(/^"|"$/g, ''),
         description: mitchellKeynote.detail,
         startDate: '2026-10-30',
-        eventAttendanceMode: 'https://schema.org/OnlineEventAttendanceMode',
+        eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
         eventStatus: 'https://schema.org/EventScheduled',
-        location: {
-          '@type': 'VirtualLocation',
-          url: mitchellKeynote.href
-        },
+        location: [
+          {
+            '@type': 'Place',
+            name: 'Mitchell Community College Small Business Center',
+            address: {
+              '@type': 'PostalAddress',
+              addressRegion: 'NC',
+              addressCountry: 'US'
+            }
+          },
+          {
+            '@type': 'VirtualLocation',
+            url: mitchellKeynote.href
+          }
+        ],
         organizer: {
           '@type': 'Organization',
           name: 'Mitchell Community College Small Business Center'
