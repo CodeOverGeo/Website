@@ -60,16 +60,8 @@ const TRACK_IDS = new Set<string>(CONTACT_TRACKS.map((t) => t.id));
 
           <aside class="intake-aside" aria-labelledby="aside-heading">
             @if (current(); as current) {
-              <h2 id="aside-heading" class="aside-heading">
-                {{ current.id === 'engineering' ? 'Mentoring sessions' : 'Prefer to talk first?' }}
-              </h2>
-              <p class="muted aside-lead">
-                {{
-                  current.id === 'engineering'
-                    ? 'Paid one-on-one sessions for engineers, booked and paid on Cal.com.'
-                    : 'Book a free 30-minute call to plan your keynote or workshop.'
-                }}
-              </p>
+              <h2 id="aside-heading" class="aside-heading">{{ current.asideHeading }}</h2>
+              <p class="muted aside-lead">{{ current.asideLead }}</p>
               <ul class="calendar-list">
                 @for (slot of current.calendar; track slot.href) {
                   <li>

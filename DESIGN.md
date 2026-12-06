@@ -50,7 +50,7 @@ Declare `color-scheme: dark` on `:root`. Never invent ad-hoc hex values outside 
 
 ## 3. Typography
 
-Load via Google Fonts (`display=swap`) in `src/index.html`:
+Self-host as `.woff2` files in `public/fonts/` via `@font-face` (`font-display: swap`) in `src/styles.scss`:
 - **Display / Headings (`--font-display`):** `'Space Grotesk', system-ui, -apple-system, sans-serif` (weights `500`, `600`, `700`)
   - **Headline Accent Rule:** Keep accented words in headings **upright** (`font-style: normal; color: var(--accent-primary)` — **no italics** in display headings).
 - **Body (`--font-body`):** `'Atkinson Hyperlegible', system-ui, -apple-system, sans-serif` (weights `400`, `700`, italic `400` — shared with `/ai` playbook)

@@ -29,6 +29,10 @@ describe('add-csp and check-csp', () => {
     assert.ok(match, 'CSP meta tag inserted');
     const policy = match[1];
     assert.match(policy, /^script-src 'strict-dynamic' (?:'sha256-[^']+' ){4}https: 'unsafe-inline';/);
+    assert.ok(policy.includes("style-src 'self' 'unsafe-inline';"));
+    assert.ok(policy.includes("font-src 'self';"));
+    assert.ok(!policy.includes('fonts.googleapis.com'));
+    assert.ok(!policy.includes('fonts.gstatic.com'));
     assert.ok(!policy.includes('frame-ancestors'));
 
     // Beasties onload replaced and capture listener properly removed with capture=true.
@@ -120,6 +124,26 @@ describe('add-csp and check-csp', () => {
     assert.equal(errs2.filter((e) => e.includes('inline script not in script-src')).length, 4);
     assert.equal(errs2.filter((e) => e.includes('loads by src')).length, 1);
     assert.equal(errs2.filter((e) => e.includes('inline event handler')).length, 1);
+  });
+
+  it('check-csp rejects Google Fonts references in CSP or markup and enforces strict font-src', () => {
+    const cspWithGoogleFonts = `<html><head><meta http-equiv="Content-Security-Policy" content="script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"></head><body></body></html>`;
+    const cspErrs = problems(cspWithGoogleFonts);
+    assert.ok(cspErrs.some((e) => e.includes('CSP must not allow Google Fonts')));
+    assert.ok(cspErrs.some((e) => e.includes("font-src must not permit origins other than 'self'")));
+
+    const linkWithGoogleFonts = `<html><head><meta http-equiv="Content-Security-Policy" content="script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk"></head><body></body></html>`;
+    const linkErrs = problems(linkWithGoogleFonts);
+    assert.ok(linkErrs.some((e) => e.includes('markup must not reference Google Fonts')));
+
+    const preconnectWithGstatic = `<html><head><meta http-equiv="Content-Security-Policy" content="script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin></head><body></body></html>`;
+    const gstaticErrs = problems(preconnectWithGstatic);
+    assert.ok(gstaticErrs.some((e) => e.includes('markup must not reference Google Fonts')));
+
+    const missingFontSelf = `<html><head><meta http-equiv="Content-Security-Policy" content="script-src 'none'; font-src https://example.com"></head><body></body></html>`;
+    const fontErrs = problems(missingFontSelf);
+    assert.ok(fontErrs.some((e) => e.includes("font-src must include 'self'")));
+    assert.ok(fontErrs.some((e) => e.includes("font-src must not permit origins other than 'self'")));
   });
 
   it('shared helpers classify script types and read attributes the way browsers do', () => {

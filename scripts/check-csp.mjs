@@ -39,9 +39,26 @@ export function problems(html) {
   if (metas.length !== 1) return [`expected 1 CSP meta tag, found ${metas.length}`];
 
   const policy = metas[0][1];
-  const scriptSrc = policy.split(';').map((d) => d.trim()).find((d) => d.startsWith('script-src ')) ?? '';
+  const directives = policy.split(';').map((d) => d.trim()).filter(Boolean);
+  const scriptSrc = directives.find((d) => d === 'script-src' || d.startsWith('script-src ')) ?? '';
   const scriptTokens = scriptSrc.split(/\s+/).slice(1);
   if (/frame-ancestors/.test(policy)) found.push('frame-ancestors belongs in the firebase.json header');
+
+  if (/fonts\.(?:googleapis|gstatic)\.com/i.test(policy)) {
+    found.push('CSP must not allow Google Fonts (fonts.googleapis.com or fonts.gstatic.com)');
+  }
+  const markupWithoutCspMeta = html.replace(META_RE, '');
+  if (/fonts\.(?:googleapis|gstatic)\.com/i.test(markupWithoutCspMeta)) {
+    found.push('markup must not reference Google Fonts (fonts.googleapis.com or fonts.gstatic.com)');
+  }
+  const fontSrc = directives.find((d) => d === 'font-src' || d.startsWith('font-src ')) ?? '';
+  const fontTokens = fontSrc ? fontSrc.split(/\s+/).slice(1) : [];
+  if (!fontTokens.includes("'self'")) {
+    found.push("font-src must include 'self'");
+  }
+  if (fontTokens.some((t) => t !== "'self'")) {
+    found.push("font-src must not permit origins other than 'self'");
+  }
 
   let executableCount = 0;
   for (const [, attrs, body] of html.matchAll(SCRIPT_RE)) {

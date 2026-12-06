@@ -4,7 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { ContactComponent } from './contact.component';
-import { CONTACT_FORM_ENDPOINT, MENTORING_SESSIONS } from '../../content/contact.content';
+import { CONTACT_FORM_ENDPOINT, CONTACT_TRACKS, MENTORING_SESSIONS } from '../../content/contact.content';
 
 describe('ContactComponent (/contact)', () => {
   let fixture: ComponentFixture<ContactComponent>;
@@ -82,15 +82,39 @@ describe('ContactComponent (/contact)', () => {
     expect(picker.disabled).toBe(true);
     expect(picker.getAttribute('aria-busy')).toBe('true');
 
-    TestBed.inject(HttpTestingController).expectOne(CONTACT_FORM_ENDPOINT!).flush({ ok: true });
+    const req = TestBed.inject(HttpTestingController).expectOne(CONTACT_FORM_ENDPOINT!);
+    expect(req.request.body._gotcha).toBe('');
+    req.flush({ ok: true });
     fixture.detectChanges();
     await fixture.whenStable();
     expect(picker.disabled).toBe(false);
     expect(picker.hasAttribute('aria-busy')).toBe(false);
   });
 
-  it('keeps contact copy in first person', () => {
-    render('workshop');
-    expect(el.textContent).not.toMatch(/\b(Giovanni|he|his|him)\b/);
+  it('renders aside heading and lead declaratively for every track', () => {
+    for (const track of CONTACT_TRACKS) {
+      render(track.id);
+      expect(el.querySelector('.aside-heading')?.textContent?.trim()).toBe(track.asideHeading);
+      expect(el.querySelector('.aside-lead')?.textContent?.trim()).toBe(track.asideLead);
+    }
+  });
+
+  it('short-circuits with fake success and sends zero HTTP requests when _gotcha is filled', async () => {
+    render('keynote');
+    const honeypot = el.querySelector<HTMLInputElement>('input[name="_gotcha"]')!;
+    honeypot.value = 'https://spam.example';
+    el.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    TestBed.inject(HttpTestingController).expectNone(CONTACT_FORM_ENDPOINT!);
+    expect(el.querySelector('.form-result-sent')).not.toBeNull();
+  });
+
+  it('keeps contact copy in first person across all tracks', () => {
+    for (const track of CONTACT_TRACKS) {
+      render(track.id);
+      expect(el.textContent).not.toMatch(/\b(Giovanni|he|his|him)\b/);
+    }
   });
 });
