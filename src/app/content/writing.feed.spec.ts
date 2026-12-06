@@ -65,14 +65,21 @@ describe('parseDevToArticles', () => {
 
   it('sorts newest first', () => {
     const raw = [
-      { id: 1, title: 'a', url: 'u1', published_timestamp: '2026-01-01T00:00:00Z' },
-      { id: 2, title: 'b', url: 'u2', published_timestamp: '2026-06-01T00:00:00Z' }
+      { id: 1, title: 'a', url: 'u1', published_timestamp: '2026-01-01T00:00:00Z', reading_time_minutes: 2 },
+      { id: 2, title: 'b', url: 'u2', published_timestamp: '2026-06-01T00:00:00Z', reading_time_minutes: 3 }
     ];
     expect(parseDevToArticles(raw).map((a) => a.id)).toEqual([2, 1]);
   });
 
   it('skips items missing the fields the page needs', () => {
-    const raw = [null, 'x', { id: '3', title: 't', url: 'u', published_timestamp: 'p' }, { id: 4, title: 't' }];
+    const raw = [
+      null,
+      'x',
+      { id: '3', title: 't', url: 'u', published_timestamp: 'p', reading_time_minutes: 1 },
+      { id: 4, title: 't' },
+      // No reading time: skipped rather than shown as "0 min read".
+      { id: 5, title: 't', url: 'u', published_timestamp: '2026-01-01T00:00:00Z' }
+    ];
     expect(parseDevToArticles(raw)).toEqual([]);
   });
 

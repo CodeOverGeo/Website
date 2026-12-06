@@ -17,7 +17,7 @@ interface DevToArticle {
   readonly description?: string | null;
   readonly url: string;
   readonly published_timestamp: string;
-  readonly reading_time_minutes?: number;
+  readonly reading_time_minutes: number;
   readonly tag_list?: readonly string[] | string;
 }
 
@@ -28,7 +28,8 @@ function isDevToArticle(value: unknown): value is DevToArticle {
     typeof a['id'] === 'number' &&
     typeof a['title'] === 'string' &&
     typeof a['url'] === 'string' &&
-    typeof a['published_timestamp'] === 'string'
+    typeof a['published_timestamp'] === 'string' &&
+    typeof a['reading_time_minutes'] === 'number'
   );
 }
 
@@ -39,7 +40,7 @@ function toWritingArticle(a: DevToArticle): WritingArticle {
     description: (a.description ?? '').replace(/\s+/g, ' ').trim(),
     url: a.url,
     publishedAt: a.published_timestamp,
-    readingMinutes: typeof a.reading_time_minutes === 'number' ? a.reading_time_minutes : 0,
+    readingMinutes: a.reading_time_minutes,
     tags: Array.isArray(a.tag_list) ? [...a.tag_list] : []
   };
 }
