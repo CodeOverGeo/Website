@@ -1,0 +1,78 @@
+# Keeps the prerendered /writing snapshot current (#81).
+#
+# Weekly (and on demand), runs `npm run sync:writing`. The script only rewrites
+# src/app/content/writing.snapshot.ts when the dev.to article list changed, so a quiet
+# week does nothing. When it did change, this pushes `chore/sync-writing` and opens
+# (or updates) a PR into main for review.
+#
+# Two GitHub limits shape this file:
+# - Pushes and PRs made with GITHUB_TOKEN do not start other workflows, so CI is
+#   started explicitly with `gh workflow run` (workflow_dispatch is the exception to
+#   that rule). Its `test` job reports on the branch's commit, which is what branch
+#   protection on main checks.
+# - Opening the PR needs the repo setting "Allow GitHub Actions to create and approve
+#   pull requests". Without it, the run summary gets a compare link to open it by hand.
+
+name: Sync writing snapshot
+
+on:
+  schedule:
+    # Mondays 13:17 UTC (off the hour to avoid the scheduler rush).
+    - cron: '17 13 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: sync-writing
+  cancel-in-progress: false
+
+env:
+  BRANCH: chore/sync-writing
+  SNAPSHOT: src/app/content/writing.snapshot.ts
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run sync:writing
+
+      - name: Push branch, start CI, open PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- "$SNAPSHOT"; then
+            echo "No new dev.to articles." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -C "$BRANCH"
+          git commit -m 'chore(writing): refresh dev.to snapshot' -- "$SNAPSHOT"
+          git push --force origin "$BRANCH"
+
+          gh workflow run ci.yml --ref "$BRANCH"
+
+          if [ "$(gh pr list --head "$BRANCH" --state open --json number --jq length)" != "0" ]; then
+            echo "Updated the open snapshot PR." >> "$GITHUB_STEP_SUMMARY"
+          elif gh pr create --base main --head "$BRANCH" \
+            --title 'chore(writing): refresh dev.to snapshot' \
+            --body 'Automated weekly `npm run sync:writing` (#81). CI was started on this branch with workflow_dispatch. Review the new articles and merge.'; then
+            echo "Opened a snapshot PR." >> "$GITHUB_STEP_SUMMARY"
+          else
+            url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${BRANCH}?expand=1"
+            echo "::warning::Could not open the PR (Actions may not be allowed to create PRs). Open it here: $url"
+            echo "New articles are on \`$BRANCH\`. Open the PR: $url" >> "$GITHUB_STEP_SUMMARY"
+          fi

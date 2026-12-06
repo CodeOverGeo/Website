@@ -61,7 +61,7 @@ npm start            # ng serve -> http://localhost:4200
 npm run build        # ng build + strict CSP injection + playbook publish + CSP check
 npm test             # Node CSP unit tests + Vitest component, accessibility (axe), and voice specs
 npx tsc --noEmit     # Full TypeScript typecheck
-npm run sync:writing # Refresh committed dev.to articles snapshot
+npm run sync:writing # Refresh the dev.to snapshot (also runs weekly in CI: .github/workflows/sync-writing.yml)
 ```
 
 ## Strict Content Security Policy (`scripts/add-csp.mjs`)

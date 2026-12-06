@@ -1,6 +1,6 @@
 import type { SocialLinks } from './content.models';
 import { CONTACT_EMAIL } from './contact.content';
-import { DEVTO_PROFILE_URL } from './writing.content';
+import { DEVTO_PROFILE_URL } from './writing.feed';
 
 export type { SocialLinks } from './content.models';
 

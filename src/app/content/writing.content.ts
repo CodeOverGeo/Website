@@ -1,8 +1,6 @@
 import { SpeakerReel, Testimonial } from './content.models';
 
-/** dev.to account behind /writing (#54). The snapshot lives in writing.snapshot.ts. */
-export const DEVTO_PROFILE_URL = 'https://dev.to/giovanni_rufinogeo_77b';
-export const DEVTO_API_URL = 'https://dev.to/api/articles?username=giovanni_rufinogeo_77b&per_page=100';
+/* dev.to account, URLs, and parsing live in writing.feed.ts; the snapshot in writing.snapshot.ts. */
 
 /** Business-owner section lead resource; description from the playbook's own meta description. */
 export const PLAYBOOK_FEATURE = {
