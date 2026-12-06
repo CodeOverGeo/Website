@@ -61,7 +61,7 @@ Do **not** break, redirect away from, or overwrite any of the following live URL
 | Route | Type | Purpose |
 |---|---|---|
 | `/` | Angular prerendered | Executive-ready Home (AI Consulting + AI Keynotes hero, credibility, service/keynote preview, link to `/engineering`) |
-| `/consulting` | Angular prerendered | AI Consulting service tiers, process, outcomes, proof, booking CTA |
+| `/workshops` | Angular prerendered | Talks, business workshops, and 1:1 AI walkthroughs (service tiers, process, outcomes, proof, booking CTA) |
 | `/speaking` | Angular prerendered | AI Keynotes & Organizer Speaker Kit (3–4 topics, 50/150/300-word bios, headshots, 60–90s reel, booking CTA) |
 | `/engineering` | Angular prerendered | Engineering & Technical Background (production AI systems, architecture, experience, certifications, projects, resume PDF) |
 | `/writing` | Angular prerendered | Articles & AI Explainers |
@@ -96,6 +96,6 @@ Firebase Hosting evaluates `redirects` **before** `rewrites` and static files, g
 
 ### Implementation Guardrails for `#48` & `#57`
 1. **Prevent redirect loop on Angular wildcard route:** `src/app/app.routes.ts` currently ends with `{ path: '**', redirectTo: 'dashboard' }`. Update this during `#48` to either render a clean 404 component or redirect to `''` (`/`) so unknown URLs never bounce into the `/dashboard` 301.
-2. **Keep `rewrites` order intact:** `/ai` → `/playbook.html` and `/extrapair/privacy` → `/extrapair/privacy.html` must remain **above** the `"**" → "/index.html"` SPA fallback in `firebase.json`.
+2. **Keep `rewrites` for standalone routes intact:** `/ai` → `/playbook.html` and `/extrapair/privacy` → `/extrapair/privacy.html` stay in `firebase.json` without a `"**" → "/index.html"` SPA fallback so unknown paths serve `404.html` with HTTP `404`.
 3. **Preserve `ng build && node scripts/publish-playbook.mjs`:** Do not remove the post-build playbook step from `package.json`, and keep `npm test -- --watch=false` green for the required `main` branch protection check.
 4. **Verify live 301 headers post-deploy:** Run `curl -I https://georufino.com/<legacy-path>` for every legacy route in `#58` to verify `HTTP/2 301` and single-hop `location` headers.

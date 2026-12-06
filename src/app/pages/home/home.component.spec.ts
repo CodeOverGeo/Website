@@ -64,8 +64,8 @@ describe('HomeComponent (/)', () => {
     expect(root.querySelectorAll('.topic-list li').length).toBe(KEYNOTES.length);
   });
 
-  it('links to contact, consulting, speaking, engineering and the playbook', () => {
-    expect(hrefs()).toEqual(expect.arrayContaining(['/contact', '/consulting', '/speaking', '/engineering', '/ai']));
+  it('links to contact, workshops, speaking, engineering and the playbook', () => {
+    expect(hrefs()).toEqual(expect.arrayContaining(['/contact', '/workshops', '/speaking', '/engineering', '/ai']));
   });
 
   it('renders the hero keynote portrait as an eager high-priority LCP image', () => {

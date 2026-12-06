@@ -1,7 +1,7 @@
 import { SPEAKER_BIOS } from '../content/bios.content';
 import { CERTIFICATIONS, CORE_STACK } from '../content/engineering.content';
 import { KEYNOTES } from '../content/keynotes.content';
-import { CONSULTING_INTRO, OFFERS } from '../content/offers.content';
+import { OFFERS, WORKSHOPS_INTRO } from '../content/offers.content';
 import {
   DEFAULT_DESCRIPTION,
   DEFAULT_TITLE,
@@ -112,7 +112,7 @@ export function buildStructuredData(
       '@id': SERVICE_ID,
       name: SERVICE_PROFILE.name,
       url: serviceUrl,
-      description: CONSULTING_INTRO,
+      description: WORKSHOPS_INTRO,
       provider: { '@id': PERSON_ID },
       areaServed: SERVICE_PROFILE.areaServed.map((area) => ({
         '@type': area.type,

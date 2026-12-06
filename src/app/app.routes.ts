@@ -1,4 +1,10 @@
 import { Routes } from '@angular/router';
+import type { SeoRouteData } from './services/seo.service';
+
+const notFoundData: SeoRouteData = {
+  description: 'The page you requested could not be found on georufino.com.',
+  robots: 'noindex, nofollow'
+};
 
 export const routes: Routes = [
   {
@@ -11,13 +17,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent)
   },
   {
-    path: 'consulting',
+    path: 'workshops',
     title: 'Talks & Workshops | Giovanni Rufino',
     data: {
       description:
         'Keynote speeches, hands-on business workshops, and private one-on-one AI walkthroughs built around the work your team already does.'
     },
-    loadComponent: () => import('./pages/consulting/consulting.component').then((m) => m.ConsultingComponent)
+    loadComponent: () => import('./pages/workshops/workshops.component').then((m) => m.WorkshopsComponent)
   },
   {
     path: 'speaking',
@@ -73,6 +79,12 @@ export const routes: Routes = [
     },
     loadComponent: () => import('./pages/privacy/privacy.component').then((m) => m.PrivacyComponent)
   },
+  {
+    path: '404',
+    title: 'Page Not Found | Giovanni Rufino',
+    data: notFoundData,
+    loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent)
+  },
   // Transitional SPA redirects (CDN-edge HTTP 301s wired in firebase.json in #57)
   { path: 'dashboard', redirectTo: '', pathMatch: 'full' },
   { path: 'experience.cs', redirectTo: 'engineering', pathMatch: 'full' },
@@ -80,5 +92,10 @@ export const routes: Routes = [
   { path: 'about', redirectTo: 'engineering', pathMatch: 'full' },
   { path: 'about.json', redirectTo: 'engineering', pathMatch: 'full' },
   { path: 'blog.md', redirectTo: 'writing', pathMatch: 'full' },
-  { path: '**', redirectTo: '' }
+  {
+    path: '**',
+    title: 'Page Not Found | Giovanni Rufino',
+    data: notFoundData,
+    loadComponent: () => import('./pages/not-found/not-found.component').then((m) => m.NotFoundComponent)
+  }
 ];

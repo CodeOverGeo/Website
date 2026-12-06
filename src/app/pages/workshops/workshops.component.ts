@@ -5,20 +5,20 @@ import { OfferCardComponent } from '../../components/shared/offer-card/offer-car
 import { SectionHeadingComponent } from '../../components/shared/section-heading/section-heading.component';
 import { StepsListComponent } from '../../components/shared/steps-list/steps-list.component';
 import {
-  CONSULTING_INTRO,
-  CONSULTING_PROOF_POINTS,
   HOW_IT_WORKS,
   OFFERS,
-  PRICING_RULE
+  PRICING_RULE,
+  WORKSHOPS_INTRO,
+  WORKSHOPS_PROOF_POINTS
 } from '../../content/offers.content';
 
 /**
- * Talks & Workshops (`/consulting`), Issue #50.
+ * Talks & Workshops (`/workshops`), Issues #50 & #83.
  * Teaching offers only (keynotes, workshops, 1:1 walkthroughs). Never add build or prototype tiers.
  * Per-offer format and pricing are still TBD in Notion, so they are deliberately not shown.
  */
 @Component({
-  selector: 'app-consulting',
+  selector: 'app-workshops',
   standalone: true,
   imports: [
     RouterLink,
@@ -125,10 +125,10 @@ import {
     }
   `
 })
-export class ConsultingComponent {
-  protected readonly intro = CONSULTING_INTRO;
+export class WorkshopsComponent {
+  protected readonly intro = WORKSHOPS_INTRO;
   protected readonly offers = OFFERS;
   protected readonly steps = HOW_IT_WORKS;
-  protected readonly proofPoints = CONSULTING_PROOF_POINTS;
+  protected readonly proofPoints = WORKSHOPS_PROOF_POINTS;
   protected readonly pricingRule = PRICING_RULE;
 }

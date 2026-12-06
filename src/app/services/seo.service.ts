@@ -17,6 +17,7 @@ export { DEFAULT_DESCRIPTION, DEFAULT_TITLE, SITE_URL };
 /** Route `data` shape consumed by `SeoService`. */
 export interface SeoRouteData {
   description?: string;
+  robots?: string;
 }
 
 /**
@@ -46,12 +47,21 @@ export class SeoService {
   update(url: string): void {
     const snapshot = this.deepestSnapshot();
     const title = snapshot.title ?? DEFAULT_TITLE;
-    const description = (snapshot.data as SeoRouteData).description ?? DEFAULT_DESCRIPTION;
+    const data = snapshot.data as SeoRouteData;
+    const description = data.description ?? DEFAULT_DESCRIPTION;
+    const robots = data.robots?.trim();
+    const isNoindex = Boolean(robots && /\bnoindex\b/i.test(robots));
     const path = normalizeSeoPath(url);
     const canonical = this.canonicalUrl(path);
 
     this.title.setTitle(title);
     this.meta.updateTag({ name: 'description', content: description });
+
+    if (robots) {
+      this.meta.updateTag({ name: 'robots', content: robots });
+    } else {
+      this.meta.removeTag('name="robots"');
+    }
 
     this.meta.updateTag({ property: 'og:title', content: title });
     this.meta.updateTag({ property: 'og:description', content: description });
@@ -64,7 +74,11 @@ export class SeoService {
     this.meta.updateTag({ name: 'twitter:image', content: OG_IMAGE });
     this.meta.updateTag({ name: 'twitter:image:alt', content: OG_IMAGE_ALT });
 
-    this.setCanonical(canonical);
+    if (isNoindex) {
+      this.removeCanonical();
+    } else {
+      this.setCanonical(canonical);
+    }
     this.setStructuredData(path, title, description, canonical);
   }
 
@@ -89,6 +103,10 @@ export class SeoService {
       this.document.head.appendChild(link);
     }
     link.setAttribute('href', href);
+  }
+
+  private removeCanonical(): void {
+    this.document.head.querySelector('link[rel="canonical"]')?.remove();
   }
 
   private setStructuredData(

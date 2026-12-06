@@ -24,6 +24,7 @@ describe('SiteFooterComponent', () => {
     );
 
     expect(hrefs).toContain('/speaking');
+    expect(hrefs).toContain('/workshops');
     expect(hrefs).toContain('/engineering');
     expect(hrefs).toContain('/ai');
     expect(hrefs).toContain('/terms');

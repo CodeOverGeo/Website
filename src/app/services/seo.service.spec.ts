@@ -48,6 +48,7 @@ describe('SeoService & structured data', () => {
   afterEach(() => {
     doc?.head.querySelector('#structured-data')?.remove();
     doc?.head.querySelector('link[rel="canonical"]')?.remove();
+    doc?.head.querySelector('meta[name="robots"]')?.remove();
   });
 
   async function setupAt(url: string) {
@@ -86,12 +87,12 @@ describe('SeoService & structured data', () => {
   }
 
   it('syncs title, description, canonical (query/fragment stripped), OG and Twitter tags', async () => {
-    const { title, meta, doc: documentRef } = await setupAt('/consulting?utm_source=test#offers');
+    const { title, meta, doc: documentRef } = await setupAt('/workshops?utm_source=test#offers');
 
     const expectedTitle = 'Talks & Workshops | Giovanni Rufino';
     const expectedDesc =
       'Keynote speeches, hands-on business workshops, and private one-on-one AI walkthroughs built around the work your team already does.';
-    const expectedUrl = `${SITE_URL}/consulting`;
+    const expectedUrl = `${SITE_URL}/workshops`;
 
     expect(title.getTitle()).toBe(expectedTitle);
     expect(meta.getTag('name="description"')?.content).toBe(expectedDesc);
@@ -211,6 +212,29 @@ describe('SeoService & structured data', () => {
       expect(element.item.teaches).toHaveLength(3);
     }
   });
+
+  it('sets noindex, nofollow and removes canonical on /404 and unknown URLs, then clears robots on indexable routes', async () => {
+    const { title, meta, doc: documentRef } = await setupAt('/');
+    expect(documentRef.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(`${SITE_URL}/`);
+    expect(meta.getTag('name="robots"')).toBeNull();
+
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/does-not-exist');
+    expect(title.getTitle()).toBe('Page Not Found | Giovanni Rufino');
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(documentRef.head.querySelector('link[rel="canonical"]')).toBeNull();
+
+    await router.navigateByUrl('/404');
+    expect(title.getTitle()).toBe('Page Not Found | Giovanni Rufino');
+    expect(meta.getTag('name="robots"')?.content).toBe('noindex, nofollow');
+    expect(documentRef.head.querySelector('link[rel="canonical"]')).toBeNull();
+
+    await router.navigateByUrl('/workshops');
+    expect(meta.getTag('name="robots"')).toBeNull();
+    expect(documentRef.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      `${SITE_URL}/workshops`
+    );
+  });
 });
 
 describe('firebase.json redirects, headers & rewrites', () => {
@@ -236,22 +260,16 @@ describe('firebase.json redirects, headers & rewrites', () => {
     expect(redirects.map((r) => [r.source, r.destination, r.type])).toEqual(expected);
   });
 
-  it('serves /llms.txt with text/plain UTF-8 and preserves rewrite order', () => {
+  it('serves /llms.txt with text/plain UTF-8 and preserves non-SPA rewrites without ** fallback', () => {
     const llmsHeader = firebaseConfig.hosting.headers.find((h) => h.source === '/llms.txt');
     expect(llmsHeader).toBeDefined();
     expect(llmsHeader?.headers).toContainEqual({ key: 'Content-Type', value: 'text/plain; charset=utf-8' });
     expect(llmsHeader?.headers).toContainEqual({ key: 'Cache-Control', value: 'public, max-age=3600' });
 
     const rewrites = firebaseConfig.hosting.rewrites;
-    const aiIdx = rewrites.findIndex((r) => r.source === '/ai' && r.destination === '/playbook.html');
-    const epIdx = rewrites.findIndex(
-      (r) => r.source === '/extrapair/privacy' && r.destination === '/extrapair/privacy.html'
-    );
-    const spaIdx = rewrites.findIndex((r) => r.source === '**' && r.destination === '/index.html');
-    expect(aiIdx).toBeGreaterThanOrEqual(0);
-    expect(epIdx).toBeGreaterThanOrEqual(0);
-    expect(spaIdx).toBeGreaterThan(aiIdx);
-    expect(spaIdx).toBeGreaterThan(epIdx);
+    expect(rewrites).toContainEqual({ source: '/ai', destination: '/playbook.html' });
+    expect(rewrites).toContainEqual({ source: '/extrapair/privacy', destination: '/extrapair/privacy.html' });
+    expect(rewrites.some((r) => r.source === '**')).toBe(false);
   });
 });
 
@@ -279,6 +297,10 @@ describe('buildLlmsTxt & public/sitemap.xml invariants', () => {
       expect(text).toContain(url);
     }
 
+    expect(text).toContain('https://georufino.com/workshops');
+    expect(text).not.toContain('/consulting');
+    expect(text).not.toContain('/404');
+
     for (const offer of OFFERS) {
       expect(text).toContain(offer.title);
     }
@@ -305,7 +327,7 @@ describe('buildLlmsTxt & public/sitemap.xml invariants', () => {
     expect(locs).toEqual([
       'https://georufino.com/',
       'https://georufino.com/speaking',
-      'https://georufino.com/consulting',
+      'https://georufino.com/workshops',
       'https://georufino.com/engineering',
       'https://georufino.com/writing',
       'https://georufino.com/contact',
@@ -314,6 +336,7 @@ describe('buildLlmsTxt & public/sitemap.xml invariants', () => {
       'https://georufino.com/privacy',
       'https://georufino.com/extrapair/privacy'
     ]);
+    expect(xml).not.toContain('/404');
     for (const legacy of ['/dashboard', '/experience.cs', '/projects.py', '/blog.md', '/about']) {
       expect(xml).not.toContain(`https://georufino.com${legacy}<`);
     }

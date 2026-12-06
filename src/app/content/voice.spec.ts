@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { ENGINEERING_INTRO } from './engineering.content';
 import { DIFFERENTIATOR, HOME_HERO } from './home.content';
 import { KEYNOTES } from './keynotes.content';
-import { CONSULTING_INTRO, HOW_IT_WORKS, OFFERS, PRICING_RULE } from './offers.content';
+import { HOW_IT_WORKS, OFFERS, PRICING_RULE, WORKSHOPS_INTRO } from './offers.content';
 
 /**
  * Site voice: every page speaks in first person ("I"). The copy-paste speaker bios
@@ -16,7 +16,7 @@ describe('site copy voice', () => {
     'home hero': HOME_HERO.subheadline.replace("I'm Giovanni Rufino", "I'm"),
     differentiator: DIFFERENTIATOR,
     'engineering intro': ENGINEERING_INTRO,
-    'consulting intro': CONSULTING_INTRO,
+    'workshops intro': WORKSHOPS_INTRO,
     'pricing rule': PRICING_RULE,
     ...Object.fromEntries(OFFERS.map((o) => [`offer ${o.id}`, `${o.scope} ${o.deliverables} ${o.idealClient}`])),
     ...Object.fromEntries(HOW_IT_WORKS.map((step, i) => [`step ${i + 1}`, step])),

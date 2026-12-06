@@ -19,7 +19,7 @@ describe('SiteHeaderComponent', () => {
         provideRouter([
           { path: '', component: StubPageComponent },
           { path: 'speaking', component: StubPageComponent },
-          { path: 'consulting', component: StubPageComponent },
+          { path: 'workshops', component: StubPageComponent },
           { path: 'engineering', component: StubPageComponent },
           { path: 'writing', component: StubPageComponent },
           { path: 'contact', component: StubPageComponent }

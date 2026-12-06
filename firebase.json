@@ -176,10 +176,6 @@
       {
         "source": "/extrapair/privacy",
         "destination": "/extrapair/privacy.html"
-      },
-      {
-        "source": "**",
-        "destination": "/index.html"
       }
     ]
   }

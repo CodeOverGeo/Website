@@ -49,7 +49,7 @@ export interface ServiceArea {
 export interface ServiceProfile {
   readonly name: string;
   readonly catalogName: string;
-  /** Phase 1 retains `/consulting`; Phase 2 (#83) renames this to `/workshops`. */
+  /** Canonical route path for the Talks & Workshops service page. */
   readonly path: string;
   readonly scopeSummary: string;
   readonly areaServed: readonly ServiceArea[];
@@ -84,7 +84,7 @@ export const PERSON_PROFILE: PersonProfile = {
 export const SERVICE_PROFILE: ServiceProfile = {
   name: 'Giovanni Rufino: AI Keynotes, Workshops & Walkthroughs',
   catalogName: 'AI Keynotes, Workshops & Walkthroughs',
-  path: '/consulting',
+  path: '/workshops',
   scopeSummary:
     'Talks and teaching only (keynote speeches, business workshops, and one-on-one walkthroughs). Giovanni does not take on client software building, prototyping, or implementation projects.',
   areaServed: [

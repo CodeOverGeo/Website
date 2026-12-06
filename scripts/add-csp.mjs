@@ -149,12 +149,12 @@ export function applyCsp(html) {
   throw new Error('page has neither <meta charset> nor <head> tag for CSP meta insertion');
 }
 
-function htmlPages(dir) {
+export function htmlPages(dir) {
   const pages = [];
   for (const name of readdirSync(dir)) {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) pages.push(...htmlPages(path));
-    else if (name === 'index.html' || name === 'index.csr.html') pages.push(path);
+    else if (name === 'index.html' || name === 'index.csr.html' || name === '404.html') pages.push(path);
   }
   return pages;
 }

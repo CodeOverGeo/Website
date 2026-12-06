@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, relative } from 'node:path';
 import { describe, it } from 'node:test';
-import { applyCsp, CSP_META_PATTERN, hash } from './add-csp.mjs';
-import { problems } from './check-csp.mjs';
+import { applyCsp, CSP_META_PATTERN, hash, htmlPages } from './add-csp.mjs';
+import { pages, problems } from './check-csp.mjs';
 import { attr, isExecutable } from './csp-html.mjs';
 
 const SAMPLE_PAGE = `<!DOCTYPE html><html lang="en"><head>
@@ -131,5 +134,34 @@ describe('add-csp and check-csp', () => {
     assert.equal(attr(' src=c.js async', 'src'), 'c.js');
     assert.equal(attr(' async src="d.js"', 'async'), '');
     assert.equal(attr(' data-src="e.js"', 'src'), undefined);
+  });
+
+  it('discovers and covers 404.html alongside index.html while skipping standalone pages', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'csp-pages-'));
+    try {
+      mkdirSync(join(dir, '404'), { recursive: true });
+      mkdirSync(join(dir, 'extrapair'), { recursive: true });
+
+      writeFileSync(join(dir, 'index.html'), SAMPLE_PAGE);
+      writeFileSync(join(dir, 'index.csr.html'), SAMPLE_PAGE);
+      writeFileSync(join(dir, '404', 'index.html'), SAMPLE_PAGE);
+      writeFileSync(join(dir, '404.html'), SAMPLE_PAGE);
+      writeFileSync(join(dir, 'playbook.html'), SAMPLE_PAGE);
+      writeFileSync(join(dir, 'extrapair', 'privacy.html'), SAMPLE_PAGE);
+
+      const rel = (list) => list.map((p) => relative(dir, p).replaceAll('\\', '/')).sort();
+      const expected = ['404.html', '404/index.html', 'index.csr.html', 'index.html'];
+
+      assert.deepEqual(rel(htmlPages(dir)), expected);
+      assert.deepEqual(rel(pages(dir)), expected);
+
+      const page404 = join(dir, '404.html');
+      assert.ok(problems(readFileSync(page404, 'utf8')).length > 0);
+      const processed404 = applyCsp(readFileSync(page404, 'utf8'));
+      writeFileSync(page404, processed404);
+      assert.deepEqual(problems(readFileSync(page404, 'utf8')), []);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
