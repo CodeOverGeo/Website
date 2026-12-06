@@ -161,7 +161,11 @@ describe('SeoService & structured data', () => {
     expect((event?.['organizer'] as { name?: string })?.name).toBe(
       'Mitchell Community College Small Business Center'
     );
-    expect((event?.['location'] as { '@type'?: string })?.['@type']).toBe('VirtualLocation');
+    expect(event?.['eventAttendanceMode']).toBe('https://schema.org/MixedEventAttendanceMode');
+    expect((event?.['location'] as Array<{ '@type'?: string }>)?.map((loc) => loc['@type'])).toEqual([
+      'Place',
+      'VirtualLocation'
+    ]);
 
     const itemList = graph.find((n) => n['@type'] === 'ItemList');
     expect(itemList).toBeDefined();

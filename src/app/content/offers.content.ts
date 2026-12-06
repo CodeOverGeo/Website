@@ -50,7 +50,7 @@ export const CONSULTING_PROOF_POINTS: readonly ProofPoint[] = [
     detail: 'walking departments across the company through how to use AI in their jobs'
   },
   {
-    lead: 'Gave the online keynote "Putting AI to Work for You!"',
+    lead: 'Gave the keynote "Putting AI to Work for You!"',
     detail:
       'for the Mitchell Community College Small Business Center (October 2026), with Iredell County chambers of commerce as partners'
   },
