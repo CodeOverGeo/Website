@@ -1,34 +1,36 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { Subject, of, throwError } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { CONTACT_ENDPOINT, ContactFormComponent, localToday } from './contact-form.component';
+import { ContactFormComponent } from './contact-form.component';
 import { CONTACT_TRACKS, ContactTrackId } from '../../../content/contact.content';
+import { CONTACT_CLOCK, CONTACT_INQUIRY_TRANSPORT, ContactInquiryPayload, ContactInquiryTransport } from '../contact-inquiry';
 
-const ENDPOINT = 'https://formspree.io/f/test123';
 const trackById = (id: ContactTrackId) => CONTACT_TRACKS.find((t) => t.id === id)!;
+const FIXED_NOW = new Date(2026, 10, 28, 12, 0);
 
 describe('ContactFormComponent', () => {
   let fixture: ComponentFixture<ContactFormComponent>;
   let el: HTMLElement;
-  let http: HttpTestingController;
+  let sendMock: ReturnType<typeof vi.fn<ContactInquiryTransport['send']>>;
 
-  function setup(id: ContactTrackId, endpoint: string | null = ENDPOINT) {
+  function setup(id: ContactTrackId, sendImpl: ContactInquiryTransport['send'] = () => of({ ok: true })) {
+    sendMock = vi.fn<ContactInquiryTransport['send']>(sendImpl);
     TestBed.configureTestingModule({
       imports: [ContactFormComponent],
-      providers: [provideHttpClient(), provideHttpClientTesting(), { provide: CONTACT_ENDPOINT, useValue: endpoint }]
+      providers: [
+        { provide: CONTACT_CLOCK, useValue: () => FIXED_NOW },
+        { provide: CONTACT_INQUIRY_TRANSPORT, useValue: { send: sendMock } }
+      ]
     });
     fixture = TestBed.createComponent(ContactFormComponent);
     fixture.componentRef.setInput('track', trackById(id));
     fixture.detectChanges();
     el = fixture.nativeElement;
     document.body.appendChild(el);
-    http = TestBed.inject(HttpTestingController);
   }
 
   afterEach(() => {
-    http.verify();
     el.remove();
   });
 
@@ -69,7 +71,7 @@ describe('ContactFormComponent', () => {
     expect(el.querySelector('#name-error')?.textContent).toContain('Enter your name');
     expect(el.querySelector('#sessionType-error')).not.toBeNull();
     expect(document.activeElement).toBe(field('name'));
-    http.expectNone(ENDPOINT);
+    expect(sendMock).not.toHaveBeenCalled();
   });
 
   it('clears earlier errors but keeps typed values when the track changes', async () => {
@@ -92,30 +94,32 @@ describe('ContactFormComponent', () => {
     await submit();
     expect(el.querySelector('#email-error')).not.toBeNull();
     expect(el.querySelector('#message-error')?.textContent).toContain('at least 20 characters');
-    http.expectNone(ENDPOINT);
+    expect(sendMock).not.toHaveBeenCalled();
   });
 
-  it('posts JSON with the track, only the filled fields of that track, and a subject', async () => {
-    setup('keynote');
+  it('sends the shaped JSON payload with _gotcha and focuses the confirmation result', async () => {
+    const pending = new Subject<unknown>();
+    setup('keynote', () => pending.asObservable());
     fillCommon();
     type('eventName', 'Spring Summit');
     pick('format-1');
     await submit();
 
-    const req = http.expectOne(ENDPOINT);
-    expect(req.request.method).toBe('POST');
-    expect(req.request.headers.get('Accept')).toBe('application/json');
-    expect(req.request.body).toEqual({
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    const payload: ContactInquiryPayload = sendMock.mock.calls[0][0];
+    expect(payload).toEqual({
       track: 'Book a Keynote',
       name: 'Ada Lovelace',
       email: 'ada@example.com',
       message: 'We would love a keynote for our spring small business summit.',
       eventName: 'Spring Summit',
       format: 'Online',
-      _subject: '[georufino.com] Book a Keynote: Ada Lovelace'
+      _subject: '[georufino.com] Book a Keynote: Ada Lovelace',
+      _gotcha: ''
     });
 
-    req.flush({ ok: true });
+    pending.next({ ok: true });
+    pending.complete();
     fixture.detectChanges();
     await fixture.whenStable();
 
@@ -125,15 +129,11 @@ describe('ContactFormComponent', () => {
     expect(document.activeElement).toBe(result);
   });
 
-  it('shows the email fallback when sending fails', async () => {
-    setup('workshop');
+  it('shows the email fallback and preserves typed values when the transport errors', async () => {
+    setup('workshop', () => throwError(() => new Error('Request failed')));
     fillCommon();
     pick('sessionType-0');
     await submit();
-
-    http.expectOne(ENDPOINT).flush({ error: 'nope' }, { status: 500, statusText: 'Server Error' });
-    fixture.detectChanges();
-    await fixture.whenStable();
 
     const alert = el.querySelector('.form-result-error')!;
     expect(alert.getAttribute('role')).toBe('alert');
@@ -141,19 +141,11 @@ describe('ContactFormComponent', () => {
     expect(field('name').value).toBe('Ada Lovelace');
   });
 
-  it('shows the email fallback instead of sending while no endpoint is configured', async () => {
-    setup('engineering', null);
-    fillCommon();
-    pick('topic-0');
-    await submit();
-    expect(el.querySelector('.form-result-error')).not.toBeNull();
-  });
-
   it('silently drops submissions that fill the honeypot', async () => {
     setup('engineering');
     el.querySelector<HTMLInputElement>('input[name="_gotcha"]')!.value = 'https://spam.example';
     await submit();
-    http.expectNone(ENDPOINT);
+    expect(sendMock).not.toHaveBeenCalled();
     expect(el.querySelector('.form-result-sent')).not.toBeNull();
   });
 
@@ -164,32 +156,26 @@ describe('ContactFormComponent', () => {
     type('roleLink', 'careers.example.com/job');
     await submit();
     expect(el.querySelector('#roleLink-error')?.textContent).toContain('http:// or https://');
+    expect(sendMock).not.toHaveBeenCalled();
 
     type('roleLink', 'http://careers.example.com/job');
     await submit();
     expect(el.querySelector('#roleLink-error')).toBeNull();
-    expect(http.expectOne(ENDPOINT).request.body.roleLink).toBe('http://careers.example.com/job');
+    expect(sendMock.mock.calls[0][0].roleLink).toBe('http://careers.example.com/job');
   });
 
-  it('builds "today" from the local date, not UTC', () => {
-    // 23:30 local on Nov 28: in US time zones the UTC date is already Nov 29.
-    expect(localToday(new Date(2026, 10, 28, 23, 30))).toBe('2026-11-28');
-    expect(localToday(new Date(2026, 0, 5, 0, 15))).toBe('2026-01-05');
-  });
-
-  it('accepts today in local time and rejects yesterday', async () => {
+  it('accepts today from the injected clock and rejects yesterday', async () => {
     setup('keynote');
     fillCommon();
-    const now = new Date();
-    const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-    type('eventDate', localToday(yesterday));
+    type('eventDate', '2026-11-27');
     await submit();
     expect(el.querySelector('#eventDate-error')).not.toBeNull();
+    expect(sendMock).not.toHaveBeenCalled();
 
-    type('eventDate', localToday(now));
+    type('eventDate', '2026-11-28');
     await submit();
     expect(el.querySelector('#eventDate-error')).toBeNull();
-    http.expectOne(ENDPOINT).flush({ ok: true });
+    expect(sendMock).toHaveBeenCalledTimes(1);
   });
 
   it('gives each radio group one shared name so arrow keys move within it', () => {
@@ -199,7 +185,6 @@ describe('ContactFormComponent', () => {
       expect(radios.length).toBeGreaterThan(1);
       expect(new Set(radios.map((r) => r.getAttribute('name')))).toEqual(new Set([group]));
       el.remove();
-      http.verify();
       TestBed.resetTestingModule();
     }
     setup('keynote'); // leave a fixture for afterEach
@@ -213,15 +198,16 @@ describe('ContactFormComponent', () => {
     await submit();
     expect(el.querySelector('#name-error')).not.toBeNull();
     expect(el.querySelector('#message-error')).not.toBeNull();
-    http.expectNone(ENDPOINT);
+    expect(sendMock).not.toHaveBeenCalled();
 
     type('name', '  Ada Lovelace  ');
     type('message', '   We would love a keynote for our spring summit.   ');
     await submit();
-    const body = http.expectOne(ENDPOINT).request.body;
+    const body = sendMock.mock.calls[0][0];
     expect(body.name).toBe('Ada Lovelace');
     expect(body.message).toBe('We would love a keynote for our spring summit.');
     expect(body._subject).toBe('[georufino.com] Book a Keynote: Ada Lovelace');
+    expect(body._gotcha).toBe('');
   });
 
   it('does not send fields typed under a different track', async () => {
@@ -231,19 +217,20 @@ describe('ContactFormComponent', () => {
     fixture.detectChanges();
     fillCommon();
     await submit();
-    const body = http.expectOne(ENDPOINT).request.body;
+    const body = sendMock.mock.calls[0][0];
     expect(body.track).toBe('Book a Keynote');
     expect(body).not.toHaveProperty('tools');
   });
 
   it('keeps a send in progress when the track changes, and reports sending to the page', async () => {
-    setup('workshop');
+    const pending = new Subject<unknown>();
+    setup('workshop', () => pending.asObservable());
     const events: boolean[] = [];
     fixture.componentInstance.sendingChange.subscribe((v) => events.push(v));
     fillCommon();
     pick('sessionType-0');
     await submit();
-    const req = http.expectOne(ENDPOINT);
+    expect(sendMock).toHaveBeenCalledTimes(1);
     expect(events).toEqual([true]);
 
     fixture.componentRef.setInput('track', trackById('keynote'));
@@ -252,7 +239,8 @@ describe('ContactFormComponent', () => {
     expect(button.disabled).toBe(true);
     expect(button.textContent?.trim()).toBe('Sending…');
 
-    req.flush({ ok: true });
+    pending.next({ ok: true });
+    pending.complete();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(events).toEqual([true, false]);

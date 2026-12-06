@@ -21,6 +21,9 @@ export interface ContactTrack {
   readonly organizationLabel: string;
   /** Label for the required message field. */
   readonly messageLabel: string;
+  /** Heading and lead shown in the aside beside the form when this track is selected. */
+  readonly asideHeading: string;
+  readonly asideLead: string;
   /** Calendar options shown beside the form and again after a successful send. */
   readonly calendar: readonly CalendarLink[];
 }
@@ -54,6 +57,8 @@ export const CONTACT_TRACKS: readonly ContactTrack[] = [
     summary: 'A hands-on workshop for your team, or a private one-on-one walkthrough.',
     organizationLabel: 'Company or team',
     messageLabel: 'What do you want people to be able to do afterward?',
+    asideHeading: 'Prefer to talk first?',
+    asideLead: 'Book a free 30-minute call to plan your workshop or walkthrough.',
     calendar: [INTRO_CALL]
   },
   {
@@ -62,6 +67,8 @@ export const CONTACT_TRACKS: readonly ContactTrack[] = [
     summary: 'A keynote for your conference, Small Business Center event, chamber or offsite.',
     organizationLabel: 'Organization or event host',
     messageLabel: 'Tell me about the event and who will be in the audience',
+    asideHeading: 'Prefer to talk first?',
+    asideLead: 'Book a free 30-minute call to plan your keynote.',
     calendar: [INTRO_CALL]
   },
   {
@@ -70,6 +77,8 @@ export const CONTACT_TRACKS: readonly ContactTrack[] = [
     summary: 'Engineering roles, advisory conversations, or mentoring.',
     organizationLabel: 'Company',
     messageLabel: 'What would you like to talk about?',
+    asideHeading: 'Mentoring sessions',
+    asideLead: 'Paid one-on-one sessions for engineers, booked and paid on Cal.com.',
     calendar: MENTORING_SESSIONS
   }
 ];

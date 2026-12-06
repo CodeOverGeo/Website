@@ -48,8 +48,8 @@ const STATIC_DIRECTIVES = {
   'default-src': ["'self'"],
   // Angular component styles are emitted as inline <style> tags and Beasties
   // inlines critical CSS, so inline styles cannot be hashed ahead of time.
-  'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
-  'font-src': ["'self'", 'https://fonts.gstatic.com'],
+  'style-src': ["'self'", "'unsafe-inline'"],
+  'font-src': ["'self'"],
   'img-src': ["'self'"],
   // dev.to: live article refresh on /writing. formspree.io: contact form.
   'connect-src': ["'self'", 'https://dev.to', 'https://formspree.io'],

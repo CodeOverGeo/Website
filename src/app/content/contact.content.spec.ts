@@ -23,4 +23,14 @@ describe('contact content', () => {
       expect(track.calendar.map((c) => c.note)).toEqual(['Free']);
     }
   });
+
+  it('defines first-person aside heading and lead without em dashes for every track', () => {
+    for (const track of CONTACT_TRACKS) {
+      expect(track.asideHeading.trim().length).toBeGreaterThan(0);
+      expect(track.asideLead.trim().length).toBeGreaterThan(0);
+      const copy = `${track.label} ${track.summary} ${track.asideHeading} ${track.asideLead}`;
+      expect(copy).not.toMatch(/\b(Giovanni|Rufino|he|his|him)\b/i);
+      expect(copy).not.toContain('\u2014');
+    }
+  });
 });

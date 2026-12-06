@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { CONTACT_TRACKS } from './contact.content';
 import { ENGINEERING_INTRO } from './engineering.content';
 import { DIFFERENTIATOR, HOME_HERO } from './home.content';
 import { KEYNOTES } from './keynotes.content';
@@ -20,7 +21,13 @@ describe('site copy voice', () => {
     'pricing rule': PRICING_RULE,
     ...Object.fromEntries(OFFERS.map((o) => [`offer ${o.id}`, `${o.scope} ${o.deliverables} ${o.idealClient}`])),
     ...Object.fromEntries(HOW_IT_WORKS.map((step, i) => [`step ${i + 1}`, step])),
-    ...Object.fromEntries(KEYNOTES.map((k) => [`keynote ${k.id}`, `${k.abstract} ${k.takeaways.join(' ')}`]))
+    ...Object.fromEntries(KEYNOTES.map((k) => [`keynote ${k.id}`, `${k.abstract} ${k.takeaways.join(' ')}`])),
+    ...Object.fromEntries(
+      CONTACT_TRACKS.map((t) => [
+        `contact track ${t.id}`,
+        `${t.label} ${t.summary} ${t.organizationLabel} ${t.messageLabel} ${t.asideHeading} ${t.asideLead}`
+      ])
+    )
   };
 
   for (const [name, text] of Object.entries(copy)) {
