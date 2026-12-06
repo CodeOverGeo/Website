@@ -3,9 +3,21 @@ import { Headshot, SpeakerReel, SpeakingEngagement } from './content.models';
 /** Notion › Speaker Kit & Media Vault › Media & Proof Assets › Past speaking engagements. */
 export const SPEAKING_ENGAGEMENTS: readonly SpeakingEngagement[] = [
   {
+    id: 'event-putting-ai-to-work',
     title: '"Putting AI to Work for You!"',
     detail: 'Keynote for the Mitchell Community College Small Business Center, October 30, 2026',
-    href: 'https://www.ncsbc.net/workshop.aspx?ekey=330460078'
+    href: 'https://www.ncsbc.net/workshop.aspx?ekey=330460078',
+    startDate: '2026-10-30',
+    attendanceMode: 'OfflineEventAttendanceMode',
+    eventStatus: 'EventScheduled',
+    organizer: {
+      name: 'Mitchell Community College Small Business Center'
+    },
+    location: {
+      name: 'Mitchell Community College Small Business Center',
+      addressRegion: 'NC',
+      addressCountry: 'US'
+    }
   },
   {
     title: 'Internal AI walkthroughs',

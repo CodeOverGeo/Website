@@ -1,21 +1,19 @@
 import { SPEAKER_BIOS } from '../content/bios.content';
-import { CONTACT_EMAIL } from '../content/contact.content';
 import { CERTIFICATIONS, CORE_STACK } from '../content/engineering.content';
 import { KEYNOTES } from '../content/keynotes.content';
 import { CONSULTING_INTRO, OFFERS } from '../content/offers.content';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  OG_IMAGE,
+  OG_IMAGE_ALT,
+  PERSON_PROFILE,
+  SERVICE_PROFILE,
+  SITE_URL
+} from '../content/site-profile.content';
 import { SPEAKING_ENGAGEMENTS } from '../content/speaking.content';
-import { DEVTO_PROFILE_URL } from '../content/writing.content';
 
-export const SITE_URL = 'https://georufino.com';
-
-export const DEFAULT_TITLE = 'Giovanni Rufino | Practical AI Keynotes & Workshops';
-
-export const DEFAULT_DESCRIPTION =
-  'Practical AI keynotes, business workshops, and one-on-one walkthroughs taught by Giovanni Rufino, a software engineer and AI Chapter Lead at Relias.';
-
-export const OG_IMAGE = `${SITE_URL}/og-image.png`;
-
-export const OG_IMAGE_ALT = 'Giovanni Rufino — Practical AI Keynotes, Workshops & Walkthroughs';
+export { DEFAULT_DESCRIPTION, DEFAULT_TITLE, OG_IMAGE, OG_IMAGE_ALT, SITE_URL };
 
 const WEBSITE_ID = `${SITE_URL}/#website`;
 const PERSON_ID = `${SITE_URL}/#person`;
@@ -50,6 +48,7 @@ export function buildStructuredData(
 ): Record<string, unknown> {
   const normalizedPath = normalizeSeoPath(path);
   const pageType = PAGE_TYPE_BY_PATH[normalizedPath] ?? 'WebPage';
+  const serviceUrl = `${SITE_URL}${SERVICE_PROFILE.path}`;
 
   const pageNode: Record<string, unknown> = {
     '@type': pageType,
@@ -71,7 +70,7 @@ export function buildStructuredData(
       '@type': 'WebSite',
       '@id': WEBSITE_ID,
       url: `${SITE_URL}/`,
-      name: 'Giovanni Rufino',
+      name: PERSON_PROFILE.name,
       description: DEFAULT_DESCRIPTION,
       inLanguage: 'en-US',
       publisher: { '@id': PERSON_ID }
@@ -79,68 +78,56 @@ export function buildStructuredData(
     {
       '@type': 'Person',
       '@id': PERSON_ID,
-      name: 'Giovanni Rufino',
+      name: PERSON_PROFILE.name,
       url: `${SITE_URL}/`,
       image: OG_IMAGE,
-      email: CONTACT_EMAIL,
-      jobTitle: 'Software Engineer & AI Chapter Lead',
+      email: PERSON_PROFILE.email,
+      jobTitle: PERSON_PROFILE.jobTitle,
       worksFor: {
         '@type': 'Organization',
-        name: 'Relias'
+        name: PERSON_PROFILE.worksFor
       },
       description: SPEAKER_BIOS[0].paragraphs.join(' '),
       address: {
         '@type': 'PostalAddress',
-        addressLocality: 'Raleigh-Durham-Chapel Hill',
-        addressRegion: 'NC',
-        addressCountry: 'US'
+        addressLocality: PERSON_PROFILE.address.addressLocality,
+        addressRegion: PERSON_PROFILE.address.addressRegion,
+        addressCountry: PERSON_PROFILE.address.addressCountry
       },
-      knowsAbout: [
-        'Practical AI Adoption',
-        'AI Keynotes & Workshops',
-        'Prompt Engineering',
-        'AI Safety & Governance',
-        'Software Engineering',
-        ...CORE_STACK
-      ],
+      knowsAbout: [...PERSON_PROFILE.knowsAbout, ...CORE_STACK],
       hasCredential: CERTIFICATIONS.map((cert) => ({
         '@type': 'EducationalOccupationalCredential',
-        name: `Microsoft ${cert.code} ${cert.name}`,
+        name: `${cert.issuer} ${cert.code} ${cert.name}`,
         credentialCategory: 'certification',
         recognizedBy: {
           '@type': 'Organization',
-          name: 'Microsoft'
+          name: cert.issuer
         },
         dateCreated: String(cert.year)
       })),
-      sameAs: [
-        'https://linkedin.com/in/giovannirufino',
-        'https://x.com/CodeOverGeo',
-        'https://github.com/CodeOverGeo',
-        DEVTO_PROFILE_URL
-      ]
+      sameAs: [...PERSON_PROFILE.sameAs]
     },
     {
       '@type': 'ProfessionalService',
       '@id': SERVICE_ID,
-      name: 'Giovanni Rufino — AI Keynotes, Workshops & Walkthroughs',
-      url: `${SITE_URL}/consulting`,
+      name: SERVICE_PROFILE.name,
+      url: serviceUrl,
       description: CONSULTING_INTRO,
       provider: { '@id': PERSON_ID },
-      areaServed: [
-        { '@type': 'State', name: 'North Carolina' },
-        { '@type': 'Country', name: 'United States' }
-      ],
-      email: CONTACT_EMAIL,
+      areaServed: SERVICE_PROFILE.areaServed.map((area) => ({
+        '@type': area.type,
+        name: area.name
+      })),
+      email: PERSON_PROFILE.email,
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
-        name: 'AI Keynotes, Workshops & Walkthroughs',
+        name: SERVICE_PROFILE.catalogName,
         itemListElement: OFFERS.map((offer) => ({
           '@type': 'Offer',
           name: offer.title,
           description: `${offer.scope} Deliverables: ${offer.deliverables}`,
           category: offer.title,
-          url: `${SITE_URL}/consulting`,
+          url: serviceUrl,
           audience: {
             '@type': 'Audience',
             audienceType: offer.idealClient
@@ -152,39 +139,59 @@ export function buildStructuredData(
   ];
 
   if (normalizedPath === '/speaking') {
-    const mitchellKeynote = SPEAKING_ENGAGEMENTS.find((engagement) =>
-      engagement.href?.includes('ncsbc.net')
-    );
-    if (mitchellKeynote) {
+    for (const [index, engagement] of SPEAKING_ENGAGEMENTS.entries()) {
+      if (
+        !engagement.startDate ||
+        !engagement.organizer ||
+        !engagement.attendanceMode ||
+        !engagement.location
+      ) {
+        continue;
+      }
+
+      const place: Record<string, unknown> = {
+        '@type': 'Place',
+        name: engagement.location.name,
+        address: {
+          '@type': 'PostalAddress',
+          ...(engagement.location.addressLocality
+            ? { addressLocality: engagement.location.addressLocality }
+            : {}),
+          ...(engagement.location.addressRegion
+            ? { addressRegion: engagement.location.addressRegion }
+            : {}),
+          ...(engagement.location.addressCountry
+            ? { addressCountry: engagement.location.addressCountry }
+            : {})
+        }
+      };
+
+      const eventLocation =
+        engagement.attendanceMode === 'OfflineEventAttendanceMode'
+          ? place
+          : engagement.attendanceMode === 'OnlineEventAttendanceMode' && engagement.href
+            ? { '@type': 'VirtualLocation', url: engagement.href }
+            : engagement.attendanceMode === 'MixedEventAttendanceMode' && engagement.href
+              ? [place, { '@type': 'VirtualLocation', url: engagement.href }]
+              : place;
+
+      const eventId = engagement.id ?? `event-${index + 1}`;
       graph.push({
         '@type': 'EducationEvent',
-        '@id': `${SITE_URL}/speaking#event-putting-ai-to-work`,
-        name: mitchellKeynote.title.replace(/^"|"$/g, ''),
-        description: mitchellKeynote.detail,
-        startDate: '2026-10-30',
-        eventAttendanceMode: 'https://schema.org/MixedEventAttendanceMode',
-        eventStatus: 'https://schema.org/EventScheduled',
-        location: [
-          {
-            '@type': 'Place',
-            name: 'Mitchell Community College Small Business Center',
-            address: {
-              '@type': 'PostalAddress',
-              addressRegion: 'NC',
-              addressCountry: 'US'
-            }
-          },
-          {
-            '@type': 'VirtualLocation',
-            url: mitchellKeynote.href
-          }
-        ],
+        '@id': `${SITE_URL}/speaking#${eventId}`,
+        name: engagement.title.replace(/^"|"$/g, ''),
+        description: engagement.detail,
+        startDate: engagement.startDate,
+        eventAttendanceMode: `https://schema.org/${engagement.attendanceMode}`,
+        eventStatus: `https://schema.org/${engagement.eventStatus ?? 'EventScheduled'}`,
+        location: eventLocation,
         organizer: {
           '@type': 'Organization',
-          name: 'Mitchell Community College Small Business Center'
+          name: engagement.organizer.name,
+          ...(engagement.organizer.url ? { url: engagement.organizer.url } : {})
         },
         performer: { '@id': PERSON_ID },
-        url: mitchellKeynote.href
+        ...(engagement.href ? { url: engagement.href } : {})
       });
     }
 

@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
-import { PortfolioDataService } from '../../../services/portfolio-data.service';
-import { SocialLinks } from '../../../models/portfolio.models';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { SOCIAL_LINKS, SocialLinks } from '../../../content/site-profile.content';
 
 @Component({
   selector: 'app-social-links',
@@ -11,7 +10,5 @@ import { SocialLinks } from '../../../models/portfolio.models';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SocialLinksComponent {
-  private readonly dataService = inject(PortfolioDataService);
-
-  readonly links = this.dataService.socialLinks;
+  protected readonly links: SocialLinks = SOCIAL_LINKS;
 }
