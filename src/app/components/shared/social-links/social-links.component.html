@@ -1,21 +1,19 @@
-@if (links(); as social) {
 <!-- Visible text is the accessible name (WCAG 2.5.3); icons are decorative. -->
 <div class="social-links" role="group" aria-label="Social links">
-  <a [href]="social.linkedin" target="_blank" rel="noopener noreferrer" class="social social-linkedin">
+  <a [href]="links.linkedin" target="_blank" rel="noopener noreferrer" class="social social-linkedin">
     <span aria-hidden="true">in</span>
     <span>LinkedIn</span><span class="sr-only"> (opens in a new tab)</span>
   </a>
-  <a [href]="social.x" target="_blank" rel="noopener noreferrer" class="social social-x">
+  <a [href]="links.x" target="_blank" rel="noopener noreferrer" class="social social-x">
     <span aria-hidden="true">𝕏</span>
     <span>X</span><span class="sr-only"> (opens in a new tab)</span>
   </a>
-  <a [href]="social.github" target="_blank" rel="noopener noreferrer" class="social social-github">
+  <a [href]="links.github" target="_blank" rel="noopener noreferrer" class="social social-github">
     <span aria-hidden="true">⌘</span>
     <span>GitHub</span><span class="sr-only"> (opens in a new tab)</span>
   </a>
-  <a [href]="social.email" class="social social-email">
+  <a [href]="links.email" class="social social-email">
     <span aria-hidden="true">@</span>
     <span>Email</span>
   </a>
 </div>
-}

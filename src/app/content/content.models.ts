@@ -44,16 +44,54 @@ export interface EngineeringProject {
   readonly link?: { readonly label: string; readonly href: string };
 }
 
+export interface SocialLinks {
+  readonly linkedin: string;
+  readonly x: string;
+  readonly github: string;
+  readonly email: string;
+}
+
 export interface Certification {
   readonly code: string;
   readonly name: string;
   readonly year: number;
+  readonly issuer: string;
+}
+
+export type EventAttendanceMode =
+  | 'OfflineEventAttendanceMode'
+  | 'OnlineEventAttendanceMode'
+  | 'MixedEventAttendanceMode';
+
+export type EventStatus =
+  | 'EventScheduled'
+  | 'EventCancelled'
+  | 'EventPostponed'
+  | 'EventRescheduled';
+
+export interface EventOrganizer {
+  readonly name: string;
+  readonly url?: string;
+}
+
+export interface EventLocation {
+  readonly name: string;
+  readonly addressLocality?: string;
+  readonly addressRegion?: string;
+  readonly addressCountry?: string;
 }
 
 export interface SpeakingEngagement {
+  readonly id?: string;
   readonly title: string;
   readonly detail: string;
   readonly href?: string;
+  /** ISO 8601 date (`YYYY-MM-DD`), matching the visible `detail` date. */
+  readonly startDate?: string;
+  readonly attendanceMode?: EventAttendanceMode;
+  readonly eventStatus?: EventStatus;
+  readonly organizer?: EventOrganizer;
+  readonly location?: EventLocation;
 }
 
 export interface Headshot {

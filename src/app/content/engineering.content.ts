@@ -46,7 +46,7 @@ export const CORE_STACK: readonly string[] = [
 ];
 
 export const CERTIFICATIONS: readonly Certification[] = [
-  { code: 'AZ-900', name: 'Azure Fundamentals', year: 2023 },
-  { code: 'AZ-204', name: 'Azure Developer Associate', year: 2024 },
-  { code: 'AI-900', name: 'Azure AI Fundamentals', year: 2024 }
+  { code: 'AZ-900', name: 'Azure Fundamentals', year: 2023, issuer: 'Microsoft' },
+  { code: 'AZ-204', name: 'Azure Developer Associate', year: 2024, issuer: 'Microsoft' },
+  { code: 'AI-900', name: 'Azure AI Fundamentals', year: 2024, issuer: 'Microsoft' }
 ];

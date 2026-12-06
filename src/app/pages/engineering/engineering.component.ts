@@ -7,6 +7,7 @@ import {
   ENGINEERING_INTRO,
   ENGINEERING_PROJECTS
 } from '../../content/engineering.content';
+import { PERSON_PROFILE, SOCIAL_LINKS } from '../../content/site-profile.content';
 
 /**
  * Engineering & Technical Background (`/engineering`), Issue #52.
@@ -25,10 +26,10 @@ import {
         <h1>Production software behind <span class="accent">every talk</span></h1>
         <p class="hero-lead">{{ intro }}</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="/Giovanni_Rufino_Resume.pdf" target="_blank" rel="noopener">
+          <a class="btn btn-primary" [href]="resumeHref" target="_blank" rel="noopener">
             Download Resume (PDF)<span class="sr-only"> (opens in a new tab)</span>
           </a>
-          <a class="btn" href="https://github.com/CodeOverGeo" target="_blank" rel="noopener noreferrer">
+          <a class="btn" [href]="githubHref" target="_blank" rel="noopener noreferrer">
             GitHub Profile<span class="sr-only"> (opens in a new tab)</span>
           </a>
         </div>
@@ -155,4 +156,6 @@ export class EngineeringComponent {
   protected readonly projects = ENGINEERING_PROJECTS;
   protected readonly stack = CORE_STACK;
   protected readonly certifications = CERTIFICATIONS;
+  protected readonly resumeHref = PERSON_PROFILE.resumePath;
+  protected readonly githubHref = SOCIAL_LINKS.github;
 }

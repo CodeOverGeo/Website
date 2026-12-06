@@ -2,7 +2,6 @@ import { ChangeDetectionStrategy, Component, ElementRef, computed, inject, viewC
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { NavigationStateService } from './services/navigation-state.service';
 import { SeoService } from './services/seo.service';
 import { SiteHeaderComponent } from './components/shell/site-header/site-header.component';
 import { SiteFooterComponent } from './components/shell/site-footer/site-footer.component';
@@ -40,8 +39,6 @@ export class App {
   }
 
   constructor() {
-    // Instantiated here so it observes the router's very first navigation.
-    inject(NavigationStateService);
     inject(SeoService).init();
   }
 }

@@ -6,10 +6,24 @@ import { provideRouter, Router } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import firebaseConfig from '../../../firebase.json';
 import { routes } from '../app.routes';
+import { CONTACT_EMAIL } from '../content/contact.content';
 import { CERTIFICATIONS } from '../content/engineering.content';
 import { KEYNOTES } from '../content/keynotes.content';
 import { OFFERS } from '../content/offers.content';
-import { DEFAULT_DESCRIPTION, DEFAULT_TITLE, OG_IMAGE, OG_IMAGE_ALT, SITE_URL } from '../seo/structured-data';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  OG_IMAGE,
+  OG_IMAGE_ALT,
+  PERSON_PROFILE,
+  PLAYBOOK_PDF_PATH,
+  SERVICE_PROFILE,
+  SITE_URL,
+  SOCIAL_LINKS
+} from '../content/site-profile.content';
+import { SPEAKING_ENGAGEMENTS } from '../content/speaking.content';
+import { DEVTO_PROFILE_URL } from '../content/writing.content';
+import { buildLlmsTxt } from '../seo/llms-txt';
 import { SeoService } from './seo.service';
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
@@ -111,25 +125,23 @@ describe('SeoService & structured data', () => {
 
     expect(website?.['@id']).toBe(`${SITE_URL}/#website`);
     expect(person?.['@id']).toBe(`${SITE_URL}/#person`);
-    expect(person?.['name']).toBe('Giovanni Rufino');
-    expect(person?.['jobTitle']).toBe('Software Engineer & AI Chapter Lead');
-    expect((person?.['worksFor'] as { name?: string })?.name).toBe('Relias');
+    expect(person?.['name']).toBe(PERSON_PROFILE.name);
+    expect(person?.['jobTitle']).toBe(PERSON_PROFILE.jobTitle);
+    expect((person?.['worksFor'] as { name?: string })?.name).toBe(PERSON_PROFILE.worksFor);
     expect((person?.['hasCredential'] as unknown[])?.length).toBe(CERTIFICATIONS.length);
-    expect(person?.['sameAs']).toEqual([
-      'https://linkedin.com/in/giovannirufino',
-      'https://x.com/CodeOverGeo',
-      'https://github.com/CodeOverGeo',
-      'https://dev.to/giovanni_rufinogeo_77b'
-    ]);
+    expect(person?.['sameAs']).toEqual([...PERSON_PROFILE.sameAs]);
 
     expect(service?.['@id']).toBe(`${SITE_URL}/#service`);
-    expect(service?.['email']).toBe('grufino@georufino.com');
+    expect(service?.['url']).toBe(`${SITE_URL}${SERVICE_PROFILE.path}`);
+    expect(service?.['email']).toBe(PERSON_PROFILE.email);
     const catalog = service?.['hasOfferCatalog'] as { itemListElement: Array<{ '@type': string; name: string }> };
     expect(catalog.itemListElement.map((o) => o.name)).toEqual(OFFERS.map((o) => o.title));
     expect(catalog.itemListElement).toHaveLength(3);
 
     expect(page?.['url']).toBe(`${SITE_URL}/`);
     expect(graph.some((n) => n['@type'] === 'EducationEvent')).toBe(false);
+    expect(OG_IMAGE_ALT).not.toContain('\u2014');
+    expect(JSON.stringify(graph)).not.toContain('\u2014');
   });
 
   it('emits route-specific page types on /engineering, /contact, and /writing', async () => {
@@ -147,25 +159,44 @@ describe('SeoService & structured data', () => {
     expect(readGraph(documentRef).some((n) => n['@type'] === 'ProfilePage')).toBe(true);
   });
 
-  it('emits EducationEvent and 4 KEYNOTES ItemList on /speaking', async () => {
+  it('emits EducationEvent with OfflineEventAttendanceMode, Place only, and no copy drift on /speaking', async () => {
     const { doc: documentRef } = await setupAt('/speaking');
     const graph = readGraph(documentRef);
 
     expect(graph.some((n) => n['@type'] === 'ProfilePage')).toBe(true);
+    expect(JSON.stringify(graph)).not.toContain('\u2014');
 
-    const event = graph.find((n) => n['@type'] === 'EducationEvent');
-    expect(event).toBeDefined();
-    expect(event?.['name']).toBe('Putting AI to Work for You!');
-    expect(event?.['startDate']).toBe('2026-10-30');
-    expect(event?.['url']).toBe('https://www.ncsbc.net/workshop.aspx?ekey=330460078');
-    expect((event?.['organizer'] as { name?: string })?.name).toBe(
-      'Mitchell Community College Small Business Center'
-    );
-    expect(event?.['eventAttendanceMode']).toBe('https://schema.org/MixedEventAttendanceMode');
-    expect((event?.['location'] as Array<{ '@type'?: string }>)?.map((loc) => loc['@type'])).toEqual([
-      'Place',
-      'VirtualLocation'
-    ]);
+    const events = graph.filter((n) => n['@type'] === 'EducationEvent');
+    expect(events).toHaveLength(1);
+
+    const event = events[0];
+    const mitchell = SPEAKING_ENGAGEMENTS[0];
+    expect(mitchell.startDate).toBeDefined();
+
+    const expectedDateText = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'UTC',
+      month: 'long',
+      day: 'numeric',
+      year: 'numeric'
+    }).format(new Date(`${mitchell.startDate}T00:00:00Z`));
+
+    expect(event['name']).toBe(mitchell.title.replace(/^"|"$/g, ''));
+    expect(event['description']).toBe(mitchell.detail);
+    expect(event['startDate']).toBe(mitchell.startDate);
+    expect(mitchell.detail).toContain(expectedDateText);
+    expect(event['url']).toBe(mitchell.href);
+    expect(event['eventStatus']).toBe(`https://schema.org/${mitchell.eventStatus}`);
+
+    const organizer = event['organizer'] as { name?: string };
+    expect(organizer?.name).toBe(mitchell.organizer?.name);
+    expect(mitchell.detail).toContain(mitchell.organizer!.name);
+
+    expect(event['eventAttendanceMode']).toBe('https://schema.org/OfflineEventAttendanceMode');
+    const location = event['location'] as { '@type'?: string; name?: string };
+    expect(Array.isArray(location)).toBe(false);
+    expect(location?.['@type']).toBe('Place');
+    expect(location?.name).toBe(mitchell.location?.name);
+    expect(JSON.stringify(event)).not.toContain('VirtualLocation');
 
     const itemList = graph.find((n) => n['@type'] === 'ItemList');
     expect(itemList).toBeDefined();
@@ -224,25 +255,30 @@ describe('firebase.json redirects, headers & rewrites', () => {
   });
 });
 
-describe('public/llms.txt & public/sitemap.xml invariants', () => {
-  it('publishes complete llms.txt positioning, offers, keynotes, and preserved URLs', () => {
-    const text = readFileSync(resolve('public/llms.txt'), 'utf8') as string;
-    expect(text).toContain('# Giovanni Rufino');
+describe('buildLlmsTxt & public/sitemap.xml invariants', () => {
+  it('generates complete llms.txt positioning, offers, keynotes, and preserved URLs without em dashes', () => {
+    const text = buildLlmsTxt();
+    expect(text).toContain(`# ${PERSON_PROFILE.name}`);
     expect(text).toContain('Talks and teaching only');
+    expect(text).not.toContain('\u2014');
+
     for (const url of [
-      'https://georufino.com/',
-      'https://georufino.com/speaking',
-      'https://georufino.com/consulting',
-      'https://georufino.com/engineering',
-      'https://georufino.com/writing',
-      'https://georufino.com/contact',
-      'https://georufino.com/ai',
-      'https://georufino.com/ai-without-the-hype-starter-playbook.pdf',
-      'https://georufino.com/extrapair/privacy',
-      'https://georufino.com/Giovanni_Rufino_Resume.pdf'
+      `${SITE_URL}/`,
+      `${SITE_URL}/speaking`,
+      `${SITE_URL}${SERVICE_PROFILE.path}`,
+      `${SITE_URL}/engineering`,
+      `${SITE_URL}/writing`,
+      `${SITE_URL}/contact`,
+      `${SITE_URL}/ai`,
+      `${SITE_URL}${PLAYBOOK_PDF_PATH}`,
+      `${SITE_URL}/extrapair/privacy`,
+      `${SITE_URL}${PERSON_PROFILE.resumePath}`,
+      `${SITE_URL}/terms`,
+      `${SITE_URL}/privacy`
     ]) {
       expect(text).toContain(url);
     }
+
     for (const offer of OFFERS) {
       expect(text).toContain(offer.title);
     }
@@ -252,6 +288,15 @@ describe('public/llms.txt & public/sitemap.xml invariants', () => {
     for (const cert of CERTIFICATIONS) {
       expect(text).toContain(cert.code);
     }
+
+    const mitchell = SPEAKING_ENGAGEMENTS[0];
+    expect(text).toContain(mitchell.title);
+    expect(text).toContain(mitchell.detail);
+    expect(text).toContain(CONTACT_EMAIL);
+    expect(text).toContain(SOCIAL_LINKS.linkedin);
+    expect(text).toContain(SOCIAL_LINKS.x);
+    expect(text).toContain(SOCIAL_LINKS.github);
+    expect(text).toContain(DEVTO_PROFILE_URL);
   });
 
   it('lists canonical live URLs in sitemap.xml without legacy redirected routes', () => {
