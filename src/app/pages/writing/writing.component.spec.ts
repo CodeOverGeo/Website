@@ -1,82 +1,87 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 
 import { WritingComponent } from './writing.component';
-import { DEVTO_API_URL } from '../../content/writing.content';
-import { WRITING_SNAPSHOT } from '../../content/writing.snapshot';
+import { WritingArticle } from '../../content/content.models';
+import { WritingFeed } from '../../services/writing-feed.service';
+
+const ARTICLES: readonly WritingArticle[] = [
+  {
+    id: 2,
+    title: 'Newest post',
+    description: 'Second.',
+    url: 'https://dev.to/giovanni_rufinogeo_77b/newest',
+    publishedAt: '2026-05-22T03:25:51Z',
+    readingMinutes: 6,
+    tags: ['ai', 'agile']
+  },
+  {
+    id: 1,
+    title: 'Older post',
+    description: '',
+    url: 'https://dev.to/giovanni_rufinogeo_77b/older',
+    publishedAt: '2026-02-01T00:00:00Z',
+    readingMinutes: 3,
+    tags: []
+  }
+];
 
 describe('WritingComponent (/writing)', () => {
   let fixture: ComponentFixture<WritingComponent>;
   let el: HTMLElement;
-  let http: HttpTestingController;
+  let articles: ReturnType<typeof signal<readonly WritingArticle[]>>;
 
   beforeEach(async () => {
+    articles = signal<readonly WritingArticle[]>(ARTICLES);
     TestBed.configureTestingModule({
       imports: [WritingComponent],
-      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()]
+      providers: [provideRouter([]), { provide: WritingFeed, useValue: { articles: articles.asReadonly() } }]
     });
     fixture = TestBed.createComponent(WritingComponent);
     fixture.detectChanges();
     await fixture.whenStable();
     el = fixture.nativeElement;
-    http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
-
   const titles = () => Array.from(el.querySelectorAll('.article-card h3 a')).map((a) => a.firstChild?.textContent?.trim());
-  const refresh = () => http.expectOne(DEVTO_API_URL);
 
   it('has one h1 and puts business owners before engineers', () => {
-    refresh().flush([]);
     expect(el.querySelectorAll('h1').length).toBe(1);
     const ids = Array.from(el.querySelectorAll('h2[id]')).map((h) => h.id);
     expect(ids.indexOf('owners-heading')).toBeLessThan(ids.indexOf('engineers-heading'));
   });
 
   it('leads business owners to the free playbook', () => {
-    refresh().flush([]);
     const card = el.querySelector('.playbook-card')!;
     expect(card.querySelector('h3')?.textContent).toContain('Starter Playbook');
     expect(card.querySelector('a')?.getAttribute('href')).toBe('/ai');
   });
 
-  it('prerenders the snapshot articles, newest first, with UTC dates', () => {
-    expect(titles()).toEqual(WRITING_SNAPSHOT.map((a) => a.title));
-    const first = el.querySelector('.article-card time')!;
-    expect(first.getAttribute('datetime')).toBe(WRITING_SNAPSHOT[0].publishedAt);
-    expect(first.textContent).toBe('May 22, 2026');
-    refresh().flush([]);
+  it('renders the feed articles in order, with UTC dates, reading time, and tags', () => {
+    expect(titles()).toEqual(['Newest post', 'Older post']);
+    const first = el.querySelector('.article-card')!;
+    expect(first.querySelector('time')?.getAttribute('datetime')).toBe('2026-05-22T03:25:51Z');
+    expect(first.querySelector('time')?.textContent).toBe('May 22, 2026');
+    expect(first.textContent).toContain('6 min read');
+    expect(Array.from(first.querySelectorAll('.mono-chips li')).map((li) => li.textContent)).toEqual(['#ai', '#agile']);
+    expect(el.querySelectorAll('.article-card')[1].querySelector('.mono-chips')).toBeNull();
   });
 
-  it('adds a newer dev.to post from the browser refresh', () => {
-    refresh().flush([
-      {
-        id: 999,
-        title: 'Brand new post',
-        description: 'Fresh.',
-        url: 'https://dev.to/giovanni_rufinogeo_77b/brand-new',
-        published_timestamp: '2026-11-27T12:00:00Z',
-        reading_time_minutes: 2,
-        tag_list: ['ai']
-      }
-    ]);
+  it('updates when the feed adds a newer post', () => {
+    articles.set([{ ...ARTICLES[0], id: 3, title: 'Brand new post' }, ...ARTICLES]);
     fixture.detectChanges();
-    expect(titles()[0]).toBe('Brand new post');
-    expect(titles().length).toBe(WRITING_SNAPSHOT.length + 1);
+    expect(titles()).toEqual(['Brand new post', 'Newest post', 'Older post']);
   });
 
-  it('keeps the snapshot when dev.to fails', () => {
-    refresh().flush('down', { status: 503, statusText: 'Service Unavailable' });
+  it('shows a friendly note when there are no articles', () => {
+    articles.set([]);
     fixture.detectChanges();
-    expect(titles()).toEqual(WRITING_SNAPSHOT.map((a) => a.title));
+    expect(el.querySelector('.articles')?.textContent).toContain('No articles yet');
   });
 
   it('opens articles on dev.to in a new tab, announced to screen readers', () => {
-    refresh().flush([]);
     for (const a of Array.from(el.querySelectorAll<HTMLAnchorElement>('.article-card h3 a'))) {
       expect(a.href).toMatch(/^https:\/\/dev\.to\//);
       expect(a.target).toBe('_blank');
@@ -86,7 +91,6 @@ describe('WritingComponent (/writing)', () => {
   });
 
   it('jumps to the engineering section through the router, not a bare #hash', () => {
-    refresh().flush([]);
     const hrefs = Array.from(el.querySelectorAll('a')).map((a) => a.getAttribute('href'));
     expect(hrefs).toContain('/writing#engineers');
     expect(hrefs).not.toContain('#engineers');
@@ -94,13 +98,11 @@ describe('WritingComponent (/writing)', () => {
   });
 
   it('shows no testimonial or clip sections until real ones exist', () => {
-    refresh().flush([]);
     expect(el.querySelector('#quotes-heading')).toBeNull();
     expect(el.querySelector('.clips, app-reel-embed, blockquote')).toBeNull();
   });
 
   it('keeps page copy in first person', () => {
-    refresh().flush([]);
     const text = Array.from(el.querySelectorAll('h1, h2, .hero-lead, .playbook-card, .section-heading-lead, p.muted'))
       .filter((n) => !n.closest('.article-card'))
       .map((n) => n.textContent)

@@ -11,7 +11,8 @@ import {
   SOCIAL_LINKS
 } from '../content/site-profile.content';
 import { SPEAKING_ENGAGEMENTS } from '../content/speaking.content';
-import { DEVTO_PROFILE_URL, PLAYBOOK_FEATURE } from '../content/writing.content';
+import { PLAYBOOK_FEATURE } from '../content/writing.content';
+import { DEVTO_PROFILE_URL } from '../content/writing.feed';
 
 /**
  * Generates `llms.txt` directly from `src/app/content/` so the AI crawler summary

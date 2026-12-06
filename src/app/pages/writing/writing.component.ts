@@ -1,26 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { HttpClient } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
-import { ChangeDetectionStrategy, Component, afterNextRender, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { CtaBandComponent } from '../../components/shared/cta-band/cta-band.component';
 import { ReelEmbedComponent } from '../../components/shared/reel-embed/reel-embed.component';
 import { SectionHeadingComponent } from '../../components/shared/section-heading/section-heading.component';
-import { WritingArticle } from '../../content/content.models';
-import {
-  DEVTO_API_URL,
-  DEVTO_PROFILE_URL,
-  EXPLAINER_CLIPS,
-  PLAYBOOK_FEATURE,
-  TESTIMONIALS
-} from '../../content/writing.content';
-import { DevToArticle, mergeArticles, toWritingArticle } from '../../content/writing.feed';
-import { WRITING_SNAPSHOT } from '../../content/writing.snapshot';
+import { EXPLAINER_CLIPS, PLAYBOOK_FEATURE, TESTIMONIALS } from '../../content/writing.content';
+import { DEVTO_PROFILE_URL } from '../../content/writing.feed';
+import { WritingFeed } from '../../services/writing-feed.service';
 
 /**
  * Articles & AI Explainers (`/writing`), Issue #54.
  * Two audiences: business owners get the free playbook (and explainer clips once they exist);
- * engineers get my dev.to articles. Articles are prerendered from the saved snapshot, then the
- * browser quietly checks dev.to and adds anything newer. If dev.to fails, the snapshot stays.
+ * engineers get my dev.to articles, supplied by `WritingFeed` (snapshot first, browser refresh).
  * Testimonials and clips render only once real ones are added to `writing.content.ts`.
  */
 @Component({
@@ -231,22 +222,6 @@ export class WritingComponent {
   protected readonly testimonials = TESTIMONIALS;
   protected readonly devtoProfile = DEVTO_PROFILE_URL;
 
-  /** Starts as the prerendered snapshot; the browser refresh may add newer posts. */
-  protected readonly articles = signal<readonly WritingArticle[]>(WRITING_SNAPSHOT);
-
-  private readonly http = inject(HttpClient);
-
-  constructor() {
-    // Browser only (afterNextRender never runs during prerender), and after hydration.
-    afterNextRender(() => {
-      this.http.get<DevToArticle[]>(DEVTO_API_URL).subscribe({
-        next: (live) => {
-          if (Array.isArray(live)) this.articles.set(mergeArticles(WRITING_SNAPSHOT, live.map(toWritingArticle)));
-        },
-        error: () => {
-          // Keep the snapshot; dev.to being down shouldn't change the page.
-        }
-      });
-    });
-  }
+  /** Prerendered from the snapshot; `WritingFeed` adds newer dev.to posts in the browser. */
+  protected readonly articles = inject(WritingFeed).articles;
 }

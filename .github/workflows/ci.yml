@@ -16,6 +16,9 @@ on:
   push:
     branches:
       - main
+  # Started by sync-writing.yml on its branch (its GITHUB_TOKEN push cannot trigger
+  # `push`/`pull_request`). Runs test + build only; both deploy jobs are gated on other events.
+  workflow_dispatch:
 
 permissions:
   contents: read
