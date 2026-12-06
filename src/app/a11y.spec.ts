@@ -6,13 +6,14 @@ import { provideRouter } from '@angular/router';
 import axe from 'axe-core';
 import { describe, expect, it } from 'vitest';
 
-import { ConsultingComponent } from './pages/consulting/consulting.component';
 import { ContactComponent } from './pages/contact/contact.component';
 import { EngineeringComponent } from './pages/engineering/engineering.component';
 import { HomeComponent } from './pages/home/home.component';
+import { NotFoundComponent } from './pages/not-found/not-found.component';
 import { PrivacyComponent } from './pages/privacy/privacy.component';
 import { SpeakingComponent } from './pages/speaking/speaking.component';
 import { TermsComponent } from './pages/terms/terms.component';
+import { WorkshopsComponent } from './pages/workshops/workshops.component';
 import { WritingComponent } from './pages/writing/writing.component';
 import { SiteFooterComponent } from './components/shell/site-footer/site-footer.component';
 import { SiteHeaderComponent } from './components/shell/site-header/site-header.component';
@@ -60,7 +61,7 @@ describe('accessibility (axe)', () => {
   const pages: [string, Type<unknown>, Record<string, unknown>?][] = [
     ['home', HomeComponent],
     ['speaking', SpeakingComponent],
-    ['consulting', ConsultingComponent],
+    ['workshops', WorkshopsComponent],
     ['engineering', EngineeringComponent],
     ['writing', WritingComponent],
     ['contact (no track)', ContactComponent],
@@ -68,7 +69,8 @@ describe('accessibility (axe)', () => {
     ['contact (workshop)', ContactComponent, { track: 'workshop' }],
     ['contact (engineering)', ContactComponent, { track: 'engineering' }],
     ['terms', TermsComponent],
-    ['privacy', PrivacyComponent]
+    ['privacy', PrivacyComponent],
+    ['not-found', NotFoundComponent]
   ];
 
   const shell: [string, Type<unknown>][] = [

@@ -2,19 +2,19 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { ConsultingComponent } from './consulting.component';
+import { WorkshopsComponent } from './workshops.component';
 import { HOW_IT_WORKS, OFFERS } from '../../content/offers.content';
 
-describe('ConsultingComponent (/consulting)', () => {
-  let fixture: ComponentFixture<ConsultingComponent>;
+describe('WorkshopsComponent (/workshops)', () => {
+  let fixture: ComponentFixture<WorkshopsComponent>;
   let el: HTMLElement;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [ConsultingComponent],
+      imports: [WorkshopsComponent],
       providers: [provideRouter([])]
     });
-    fixture = TestBed.createComponent(ConsultingComponent);
+    fixture = TestBed.createComponent(WorkshopsComponent);
     fixture.detectChanges();
     el = fixture.nativeElement;
   });

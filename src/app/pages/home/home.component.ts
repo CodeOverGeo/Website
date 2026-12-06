@@ -8,7 +8,7 @@ import { SectionHeadingComponent } from '../../components/shared/section-heading
 import { CORE_STACK, ENGINEERING_SUMMARY } from '../../content/engineering.content';
 import { DIFFERENTIATOR, HOME_HERO } from '../../content/home.content';
 import { KEYNOTES } from '../../content/keynotes.content';
-import { CONSULTING_INTRO, OFFERS } from '../../content/offers.content';
+import { OFFERS, WORKSHOPS_INTRO } from '../../content/offers.content';
 import { PROOF_STRIP } from '../../content/proof.content';
 import { SpeakingEngagement } from '../../content/content.models';
 import { HERO_PORTRAIT, SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content/speaking.content';
@@ -70,7 +70,7 @@ import { HERO_PORTRAIT, SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content
           headingId="offers-heading"
           kicker="Talks & Teaching"
           heading="Sessions built around your team's real work"
-          [lead]="consultingIntro"
+          [lead]="workshopsIntro"
         />
         <div class="bento-3">
           @for (offer of offers; track offer.id) {
@@ -78,7 +78,7 @@ import { HERO_PORTRAIT, SPEAKER_REEL, SPEAKING_ENGAGEMENTS } from '../../content
           }
         </div>
         <p class="section-link">
-          <a routerLink="/consulting">How sessions work →</a>
+          <a routerLink="/workshops">How sessions work →</a>
         </p>
       </div>
     </section>
@@ -251,7 +251,7 @@ export class HomeComponent {
   protected readonly hero = HOME_HERO;
   protected readonly portrait = HERO_PORTRAIT;
   protected readonly proofStrip = PROOF_STRIP;
-  protected readonly consultingIntro = CONSULTING_INTRO;
+  protected readonly workshopsIntro = WORKSHOPS_INTRO;
   protected readonly offers = OFFERS;
   protected readonly differentiator = DIFFERENTIATOR;
   protected readonly keynotes = KEYNOTES;

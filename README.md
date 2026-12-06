@@ -22,7 +22,7 @@ The site presents plain-language AI keynotes, hands-on business workshops, and o
 | Path | Purpose |
 |---|---|
 | `/` | Keynote Stage home: positioning hero, teaching offers, keynote spotlight, proof bar |
-| `/consulting` | Talks, business workshops, and 1:1 AI walkthroughs |
+| `/workshops` | Talks, business workshops, and 1:1 AI walkthroughs |
 | `/speaking` | Organizer speaker kit: keynote abstracts, takeaways, and 50/150/300-word copy-paste bios |
 | `/engineering` | Production engineering record, shipped systems, core stack, and Microsoft Azure certifications |
 | `/writing` | Articles and AI explainers (build-time `dev.to` snapshot with live client refresh) |
@@ -49,7 +49,7 @@ Legacy IDE-themed portfolio paths (`/dashboard`, `/experience.cs`, `/projects.py
     │   ├── shared/            # Reusable cards, proof bar, copy button, steps list, CTA band, reel embed
     │   └── shell/             # Responsive sticky header (top-layer popover menu) and site footer
     ├── content/               # Typed, first-person site copy, speaker bios, and voice tests
-    ├── pages/                 # Lazy-loaded route components (home, consulting, speaking, engineering, writing, contact, legal)
+    ├── pages/                 # Lazy-loaded route components (home, workshops, speaking, engineering, writing, contact, not-found, legal)
     ├── seo/                   # JSON-LD Person / Service structured data
     └── services/              # SeoService and navigation state
 ```
@@ -147,4 +147,4 @@ npm run playbook
 
 The page is published only while `"playbook": true` in `feature-flags.json`. `npm run build` runs `scripts/publish-playbook.mjs` after `ng build`; with the flag on it copies both files to the root of the build output, and with it off it copies nothing. To check locally without touching the flag, run `PLAYBOOK=on npm run build`.
 
-With the flag on, the build fails if the page still contains any Editor notes or `[link]` placeholders, so an unfinished handout cannot be deployed by accident. `firebase.json` rewrites `/ai` to `/playbook.html` and redirects `/ai/` to `/ai` above the `**` SPA fallback.
+With the flag on, the build fails if the page still contains any Editor notes or `[link]` placeholders, so an unfinished handout cannot be deployed by accident. `firebase.json` rewrites `/ai` to `/playbook.html` and redirects `/ai/` to `/ai`, while unknown paths serve `404.html`.

@@ -1,8 +1,8 @@
 import { Offer, ProofPoint } from './content.models';
 
-/** Notion › Positioning & Page Copy › AI Consulting (`/consulting`) Copy. Locked 2026-11-26 (#46). */
+/** Notion › Positioning & Page Copy › Talks & Workshops (`/workshops`) Copy. Locked 2026-11-26 (#46, route renamed in #83). */
 
-export const CONSULTING_INTRO =
+export const WORKSHOPS_INTRO =
   'I teach people and teams how to use AI in the work they already do. Every session starts with your tools, your tasks and your questions, so people leave able to do something new the next morning.';
 
 export const OFFERS: readonly Offer[] = [
@@ -44,7 +44,7 @@ export const HOW_IT_WORKS: readonly string[] = [
   'You get the follow-up materials after the session.'
 ];
 
-export const CONSULTING_PROOF_POINTS: readonly ProofPoint[] = [
+export const WORKSHOPS_PROOF_POINTS: readonly ProofPoint[] = [
   {
     lead: 'AI Chapter Lead at Relias,',
     detail: 'walking departments across the company through how to use AI in their jobs'

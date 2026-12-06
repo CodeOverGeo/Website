@@ -25,11 +25,11 @@ import { attr, hash, isExecutable, SCRIPT_RE } from './csp-html.mjs';
 const OUT = process.argv[2] ?? 'dist/personal-portfolio/browser';
 const META_RE = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/g;
 
-function pages(dir) {
+export function pages(dir) {
   return readdirSync(dir).flatMap((name) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return pages(path);
-    return name === 'index.html' || name === 'index.csr.html' ? [path] : [];
+    return name === 'index.html' || name === 'index.csr.html' || name === '404.html' ? [path] : [];
   });
 }
 

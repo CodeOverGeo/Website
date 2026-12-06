@@ -40,7 +40,7 @@ export class SiteHeaderComponent {
   readonly navItems: readonly PrimaryNavItem[] = [
     { label: 'Home', route: '/', exact: true },
     { label: 'Speaking', route: '/speaking' },
-    { label: 'Talks & Workshops', route: '/consulting' },
+    { label: 'Talks & Workshops', route: '/workshops' },
     { label: 'Engineering', route: '/engineering' },
     { label: 'Writing', route: '/writing' }
   ];
